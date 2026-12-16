@@ -17,12 +17,12 @@ DB_PATH=/tmp/vagas.db bun run web         # terminal 1: a API
 bun run web:dev                           # terminal 2: Vite em http://localhost:5173, com /api repassado à porta 3000
 ```
 
-| Variável | Para quê | Padrão |
-|---|---|---|
-| `PORT` | porta do servidor (`0` escolhe uma livre) | `3000` |
-| `HOST` | endereço de escuta | `127.0.0.1` |
-| `API_PORT` | porta da API que o Vite repassa em desenvolvimento | `3000` |
-| `DB_PATH` | banco SQLite (o mesmo do bot) | `./data/store.db` |
+| Variável   | Para quê                                           | Padrão            |
+| ---------- | -------------------------------------------------- | ----------------- |
+| `PORT`     | porta do servidor (`0` escolhe uma livre)          | `3000`            |
+| `HOST`     | endereço de escuta                                 | `127.0.0.1`       |
+| `API_PORT` | porta da API que o Vite repassa em desenvolvimento | `3000`            |
+| `DB_PATH`  | banco SQLite (o mesmo do bot)                      | `./data/store.db` |
 
 > [!WARNING]
 > A página mostra e-mail e telefone que anunciantes publicaram. Por isso o servidor escuta só em `127.0.0.1`; `HOST=0.0.0.0` é uma decisão sua e não há login. Não exponha à internet sem um proxy com autenticação na frente.
@@ -35,13 +35,13 @@ SQLite ─→ src/server.ts ─→ GET /api/vagas ─┐
           src/web-server.ts ─→ arquivos ───┘
 ```
 
-| Peça | Papel |
-|---|---|
-| `src/vagas-api.ts` | transforma cada linha do banco no JSON da API; puro, sem banco |
-| `src/web-server.ts` | rotas, arquivos estáticos, cabeçalhos de segurança e gzip; recebe de onde ler as vagas, então testa-se sem rede |
-| `src/server.ts` | liga o SQLite ao handler e sobe o `Bun.serve` |
-| `web/src/lib/filtros.ts` | filtro, ordenação, resumo e estado na URL; funções puras e testadas |
-| `web/src/components/` | cartão, gaveta de detalhe, painel de filtros, resumo e estados |
+| Peça                     | Papel                                                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `src/vagas-api.ts`       | transforma cada linha do banco no JSON da API; puro, sem banco                                                  |
+| `src/web-server.ts`      | rotas, arquivos estáticos, cabeçalhos de segurança e gzip; recebe de onde ler as vagas, então testa-se sem rede |
+| `src/server.ts`          | liga o SQLite ao handler e sobe o `Bun.serve`                                                                   |
+| `web/src/lib/filtros.ts` | filtro, ordenação, resumo e estado na URL; funções puras e testadas                                             |
+| `web/src/components/`    | cartão, gaveta de detalhe, painel de filtros, resumo e estados                                                  |
 
 O front é um projeto separado (`web/package.json`, `web/bun.lock`): o bot e o `Dockerfile` não ganham dependência nenhuma.
 
@@ -56,12 +56,25 @@ O front é um projeto separado (`web/package.json`, `web/bun.lock`): o bot e o `
   "total": 1033,
   "vagas": [
     {
-      "id": "…", "titulo": "Caixa", "empresa": "Mercado X", "area": "Vendas & Comércio",
-      "salario": "R$ 2.114", "salarioValor": 2114, "jornada": null,
-      "contrato": "CLT", "modalidade": "Presencial", "cidade": "Franca", "fonte": "Emprego em Franca",
-      "link": "https://…", "descricao": "…", "requisitos": "Ensino médio completo",
-      "prazo": "2026-11-27", "publicadaEm": null, "vistaEm": "2026-10-29",
-      "contato": "rh@mercado.com.br", "pcd": false
+      "id": "…",
+      "titulo": "Caixa",
+      "empresa": "Mercado X",
+      "area": "Vendas & Comércio",
+      "salario": "R$ 2.114",
+      "salarioValor": 2114,
+      "jornada": null,
+      "contrato": "CLT",
+      "modalidade": "Presencial",
+      "cidade": "Franca",
+      "fonte": "Emprego em Franca",
+      "link": "https://…",
+      "descricao": "…",
+      "requisitos": "Ensino médio completo",
+      "prazo": "2026-11-27",
+      "publicadaEm": null,
+      "vistaEm": "2026-10-29",
+      "contato": "rh@mercado.com.br",
+      "pcd": false
     }
   ]
 }

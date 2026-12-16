@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { extractArticleFromHtml } from "@juninmd/digest-kit/core";
 import { classify } from "../config/areas.ts";
 import { env } from "../config/env.ts";
 import { inRegion, norm } from "../config/region.ts";
@@ -10,7 +11,6 @@ import {
   inferirContrato,
   limpaTitulo,
 } from "../format.ts";
-import { extractArticleFromHtml } from "@juninmd/digest-kit/core";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
