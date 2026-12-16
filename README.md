@@ -200,7 +200,7 @@ DB_PATH=/tmp/vagas.db node scripts/readme-screenshots.mjs # regenera as imagens 
 
 `bun test` termina com 1 falha anterior a este trabalho, em `tests/db.test.ts` ("banco somente-leitura derruba o boot"): o processo filho morre com `no such column: area` em vez da mensagem `readonly` que o teste espera. Falha também fora de root (verificado como `nobody`); os outros testes passam.
 
-Docker: `docker build -t vagas-franca . && docker run -d -v vagas:/data -e TELEGRAM_BOT_TOKEN=... -e TELEGRAM_CHAT_IDS=... vagas-franca`. O volume em `/data` guarda o banco; sem ele cada deploy reposta tudo. Esses comandos não foram executados: o ambiente em que este README foi escrito não tinha o daemon do Docker.
+Docker: `docker build -t vagas-franca . && docker run -d -v vagas:/data -e TELEGRAM_BOT_TOKEN=... -e TELEGRAM_CHAT_IDS=... vagas-franca`. O volume em `/data` guarda o banco; sem ele cada deploy reposta tudo. A imagem roda no `oven/bun:1-distroless` (sem shell), como uid 1000; para inspecionar o banco, monte o volume num container com shell. Esses comandos não foram executados: o ambiente em que este README foi escrito não tinha o daemon do Docker.
 
 ## 🤝 Contribuindo
 
