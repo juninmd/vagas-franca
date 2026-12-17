@@ -6,20 +6,20 @@ De onde vêm as vagas, o que cada portal entrega, o que foi checado e o que fico
 
 Vagas de Franca no smoke ao vivo de 29/10/2026 (`PAGES_PER_BOARD=10`): **~1.080 em 10 fontes**.
 
-| Fonte | Como | Vagas | Traz |
-|---|---|---|---|
-| **Franca Classificados** | seção "Lista de Empregos" (anúncios em texto livre); link por hash do texto, título = profissão no começo do anúncio | ~310 | salário (só o rotulado) e contato por regra |
-| **InfoJobs** | HTML da busca + os filtros públicos da própria página (`data-url`: contrato, categoria, antiguidade, home office) | ~190 | salário e modalidade em campo próprio |
-| **TrabalhaBrasil** | HTML + `JobPosting` (JSON-LD) no detalhe | ~150 | vagas operacionais, salário do card, descrição completa |
-| **Hard Franca** (hardfranca.com.br) | `anuncios.php` com os anúncios inline; o id crescente faz de relógio (janela de ~1 mês) | ~120 | texto livre: salário e contato por regra |
-| **Melhores Empregos** | cards SSR em microdados `JobPosting`, `/vagas-em-franca-sp/N/` por data; só vaga dos últimos 30 dias | ~100 | empresa (quando não é "confidencial"), contrato, modalidade, data real |
-| **Mural ACIF** (Assoc. Comercial e Industrial) | endpoints da SPA: `carregar_vagas.php?pagina=N` + `detalhes_vaga.php?id=N` (JSON) | ~75 | **e-mail/telefone de contato**, requisitos, prazo (`data_final`) |
-| **Emprego em Franca** (empregoemfranca.com) | home + detalhe, parse por rótulos (`Remuneração:`, `Benefícios:`, `Enviar currículo até`) | ~75 | empresa, salário, benefícios, prazo e contato (só da seção de candidatura) |
-| **empregos.com.br** | HTML (SSR), páginas `/vagas/franca-sp/N` | ~30 | descrição crua do anunciante — onde aparecem salário e horário |
-| **Emprego Franca** (empregofranca.com.br) | payload RSC do Next.js na página pública `/vagas` (só as 20 primeiras) | 20 | salário exato/faixa em campo próprio, contrato, jornada, benefícios, WhatsApp/e-mail |
-| **BNE** | HTML SSR `?Page=N`; data confirmada no `JobPosting` do detalhe (só vaga dos últimos 30 dias) | ~12 por rodada | cargo, empresa, modalidade, descrição |
-| **Gupy** (portal público) | API JSON `employability-portal.gupy.io` | não validada | ver "Cobertura e limites" |
-| **Google News + Jornal da Franca** | RSS | — | notícias de emprego: "Emprega Franca", mutirões do PAT, feirões |
+| Fonte                                          | Como                                                                                                                 | Vagas          | Traz                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------ |
+| **Franca Classificados**                       | seção "Lista de Empregos" (anúncios em texto livre); link por hash do texto, título = profissão no começo do anúncio | ~310           | salário (só o rotulado) e contato por regra                                          |
+| **InfoJobs**                                   | HTML da busca + os filtros públicos da própria página (`data-url`: contrato, categoria, antiguidade, home office)    | ~190           | salário e modalidade em campo próprio                                                |
+| **TrabalhaBrasil**                             | HTML + `JobPosting` (JSON-LD) no detalhe                                                                             | ~150           | vagas operacionais, salário do card, descrição completa                              |
+| **Hard Franca** (hardfranca.com.br)            | `anuncios.php` com os anúncios inline; o id crescente faz de relógio (janela de ~1 mês)                              | ~120           | texto livre: salário e contato por regra                                             |
+| **Melhores Empregos**                          | cards SSR em microdados `JobPosting`, `/vagas-em-franca-sp/N/` por data; só vaga dos últimos 30 dias                 | ~100           | empresa (quando não é "confidencial"), contrato, modalidade, data real               |
+| **Mural ACIF** (Assoc. Comercial e Industrial) | endpoints da SPA: `carregar_vagas.php?pagina=N` + `detalhes_vaga.php?id=N` (JSON)                                    | ~75            | **e-mail/telefone de contato**, requisitos, prazo (`data_final`)                     |
+| **Emprego em Franca** (empregoemfranca.com)    | home + detalhe, parse por rótulos (`Remuneração:`, `Benefícios:`, `Enviar currículo até`)                            | ~75            | empresa, salário, benefícios, prazo e contato (só da seção de candidatura)           |
+| **empregos.com.br**                            | HTML (SSR), páginas `/vagas/franca-sp/N`                                                                             | ~30            | descrição crua do anunciante — onde aparecem salário e horário                       |
+| **Emprego Franca** (empregofranca.com.br)      | payload RSC do Next.js na página pública `/vagas` (só as 20 primeiras)                                               | 20             | salário exato/faixa em campo próprio, contrato, jornada, benefícios, WhatsApp/e-mail |
+| **BNE**                                        | HTML SSR `?Page=N`; data confirmada no `JobPosting` do detalhe (só vaga dos últimos 30 dias)                         | ~12 por rodada | cargo, empresa, modalidade, descrição                                                |
+| **Gupy** (portal público)                      | API JSON `employability-portal.gupy.io`                                                                              | não validada   | ver "Cobertura e limites"                                                            |
+| **Google News + Jornal da Franca**             | RSS                                                                                                                  | —              | notícias de emprego: "Emprega Franca", mutirões do PAT, feirões                      |
 
 Mesma empresa + mesmo cargo em portais diferentes vale **uma vaga só** (`salvaVagas`, log `já vistas em outro portal`); dentro da mesma fonte nada é cortado, porque a Gupy publica uma vaga por loja. Só pega quando a fonte informa a empresa — Mural ACIF, Hard Franca e Franca Classificados não informam.
 

@@ -104,9 +104,9 @@ describe("caminhoSeguro", () => {
   });
 
   test("caminho normal fica dentro", () => {
-    expect(caminhoSeguro("/srv/dist", "/assets/app.js")?.replace(/\\/g, "/")).toBe(
-      "/srv/dist/assets/app.js",
-    );
+    expect(
+      caminhoSeguro("/srv/dist", "/assets/app.js")?.replace(/\\/g, "/"),
+    ).toBe("/srv/dist/assets/app.js");
   });
 });
 

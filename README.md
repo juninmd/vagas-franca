@@ -153,27 +153,27 @@ flowchart LR
 
 Tudo por variável de ambiente (o Bun lê o `.env` sozinho). Modelo completo em [`.env.example`](.env.example).
 
-| Variável | Para quê | Obrigatório / padrão | Exemplo |
-|---|---|---|---|
-| `TELEGRAM_BOT_TOKEN` | token do bot; vazio imprime no console | vazio | `123456:ABC...` |
-| `TELEGRAM_CHAT_IDS` | chats que recebem o post, separados por vírgula | vazio | `123456789` |
-| `DB_PATH` | banco SQLite: dedupe, "já postei", histórico | `./data/store.db` | `/data/store.db` |
-| `AI_PROVIDER` | `litellm` \| `ollama` \| `openai` \| `anthropic` \| `google` | `litellm` | `ollama` |
-| `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LITELLM_MODEL` | provedor padrão | cluster interno | — |
-| `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | IA local | `localhost:11434`, `llama3.2` | — |
-| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` (+ `*_MODEL`) | provedores em nuvem | vazio | — |
-| `CRON_INGESTION` | coleta de 6 em 6 horas | `0 */6 * * *` | — |
-| `CRON_DIGEST` | post diário, 8h BRT | `0 11 * * *` | — |
-| `CRON_TZ` | fuso das expressões de cron | `UTC` | `America/Sao_Paulo` |
-| `JOBS_PER_DIGEST` | teto de vagas por post; o resto sai nos dias seguintes | `60` | `6` |
-| `ENRICH_MAX_JOBS` | teto de vagas mandadas à IA por rodada | `120` | — |
-| `PAGES_PER_BOARD` | páginas varridas por portal HTML | `5` | `1` |
-| `INFOJOBS_FILTROS` | filtros públicos do InfoJobs abertos por rodada (a página expõe ~90) | `120` | `0` |
-| `DETAIL_PAGES` | detalhes abertos por rodada, por portal (o BNE usa `× 3`) | `12` | — |
-| `PORT`, `HOST` | porta e endereço da interface web (`bun run web`) | `3000`, `127.0.0.1` | `8080` |
-| `JOB_TTL_DAYS` | vaga não revista há tanto tempo é considerada encerrada | `21` | — |
-| `TELEGRAM_INTERVAL_MS` | espaçamento entre mensagens (o Telegram corta em ~20/min por grupo) | `3500` | — |
-| `AI_TIMEOUT_MS` | teto por chamada de IA | `60000` | — |
+| Variável                                                              | Para quê                                                             | Obrigatório / padrão          | Exemplo             |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------- | ------------------- |
+| `TELEGRAM_BOT_TOKEN`                                                  | token do bot; vazio imprime no console                               | vazio                         | `123456:ABC...`     |
+| `TELEGRAM_CHAT_IDS`                                                   | chats que recebem o post, separados por vírgula                      | vazio                         | `123456789`         |
+| `DB_PATH`                                                             | banco SQLite: dedupe, "já postei", histórico                         | `./data/store.db`             | `/data/store.db`    |
+| `AI_PROVIDER`                                                         | `litellm` \| `ollama` \| `openai` \| `anthropic` \| `google`         | `litellm`                     | `ollama`            |
+| `LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LITELLM_MODEL`                | provedor padrão                                                      | cluster interno               | —                   |
+| `OLLAMA_BASE_URL`, `OLLAMA_MODEL`                                     | IA local                                                             | `localhost:11434`, `llama3.2` | —                   |
+| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` (+ `*_MODEL`) | provedores em nuvem                                                  | vazio                         | —                   |
+| `CRON_INGESTION`                                                      | coleta de 6 em 6 horas                                               | `0 */6 * * *`                 | —                   |
+| `CRON_DIGEST`                                                         | post diário, 8h BRT                                                  | `0 11 * * *`                  | —                   |
+| `CRON_TZ`                                                             | fuso das expressões de cron                                          | `UTC`                         | `America/Sao_Paulo` |
+| `JOBS_PER_DIGEST`                                                     | teto de vagas por post; o resto sai nos dias seguintes               | `60`                          | `6`                 |
+| `ENRICH_MAX_JOBS`                                                     | teto de vagas mandadas à IA por rodada                               | `120`                         | —                   |
+| `PAGES_PER_BOARD`                                                     | páginas varridas por portal HTML                                     | `5`                           | `1`                 |
+| `INFOJOBS_FILTROS`                                                    | filtros públicos do InfoJobs abertos por rodada (a página expõe ~90) | `120`                         | `0`                 |
+| `DETAIL_PAGES`                                                        | detalhes abertos por rodada, por portal (o BNE usa `× 3`)            | `12`                          | —                   |
+| `PORT`, `HOST`                                                        | porta e endereço da interface web (`bun run web`)                    | `3000`, `127.0.0.1`           | `8080`              |
+| `JOB_TTL_DAYS`                                                        | vaga não revista há tanto tempo é considerada encerrada              | `21`                          | —                   |
+| `TELEGRAM_INTERVAL_MS`                                                | espaçamento entre mensagens (o Telegram corta em ~20/min por grupo)  | `3500`                        | —                   |
+| `AI_TIMEOUT_MS`                                                       | teto por chamada de IA                                               | `60000`                       | —                   |
 
 ## 🛠️ Desenvolvimento
 
@@ -208,27 +208,27 @@ Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`
 
 ## 📚 Documentação
 
-| Documento | O que tem |
-|---|---|
-| 🔎 [Fontes](docs/fontes.md) | cada portal, como é coletado, cobertura, limites e armadilhas já investigadas |
-| 🧪 [Parsers e IA](docs/parsers-e-ia.md) | regras de salário, contrato e requisitos; entrega confirmada; o que a IA faz e como é validada |
-| 🖥️ [Interface web](docs/web.md) | como rodar, contrato da API, decisões de interface e como a página é verificada |
-| 📊 [Raio-X e post](docs/raio-x-e-post.md) | a análise do mercado e o formato do post |
-| 🤖 [AGENTS.md](AGENTS.md) | instruções para agentes e padrão dos workflows |
+| Documento                                 | O que tem                                                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 🔎 [Fontes](docs/fontes.md)               | cada portal, como é coletado, cobertura, limites e armadilhas já investigadas                  |
+| 🧪 [Parsers e IA](docs/parsers-e-ia.md)   | regras de salário, contrato e requisitos; entrega confirmada; o que a IA faz e como é validada |
+| 🖥️ [Interface web](docs/web.md)           | como rodar, contrato da API, decisões de interface e como a página é verificada                |
+| 📊 [Raio-X e post](docs/raio-x-e-post.md) | a análise do mercado e o formato do post                                                       |
+| 🤖 [AGENTS.md](AGENTS.md)                 | instruções para agentes e padrão dos workflows                                                 |
 
 ## 🔒 Segurança
 
 O texto das vagas é escrito por terceiros e vira mensagem no Telegram; cada camada trata isso.
 
-| Camada | Proteção |
-|---|---|
-| Saída da IA | `src/confere.ts`: o número precisa existir no texto como token e ter forma de salário, jornada ou benefício conhecido |
-| Links | `linkSeguro` em `src/format.ts`: só `http(s)`, com percent-encoding para um `)` não fechar o link |
-| Contato | `contatoSeguro`: só e-mail e telefone, com teto de tamanho na entrada |
-| Markdown | `mdSafe` escapa título, empresa e área antes de entrarem no post |
-| Banco | o `smoke` recusa rodar sem um `DB_PATH` descartável |
+| Camada        | Proteção                                                                                                                                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Saída da IA   | `src/confere.ts`: o número precisa existir no texto como token e ter forma de salário, jornada ou benefício conhecido                                                                                    |
+| Links         | `linkSeguro` em `src/format.ts`: só `http(s)`, com percent-encoding para um `)` não fechar o link                                                                                                        |
+| Contato       | `contatoSeguro`: só e-mail e telefone, com teto de tamanho na entrada                                                                                                                                    |
+| Markdown      | `mdSafe` escapa título, empresa e área antes de entrarem no post                                                                                                                                         |
+| Banco         | o `smoke` recusa rodar sem um `DB_PATH` descartável                                                                                                                                                      |
 | Interface web | escuta só em `127.0.0.1`; CSP que só aceita scripts do próprio servidor; `link` só `http(s)` e `contato` só e-mail/telefone; o React escapa todo texto de anúncio; caminho fora de `web/dist` é recusado |
-| Rede | aviso no boot se `NODE_TLS_REJECT_UNAUTHORIZED=0`; para certificado interno use `NODE_EXTRA_CA_CERTS` |
+| Rede          | aviso no boot se `NODE_TLS_REJECT_UNAUTHORIZED=0`; para certificado interno use `NODE_EXTRA_CA_CERTS`                                                                                                    |
 
 Modelo completo em [docs/parsers-e-ia.md](docs/parsers-e-ia.md).
 
