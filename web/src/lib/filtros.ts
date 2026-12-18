@@ -32,12 +32,23 @@ export const FILTROS_VAZIOS: Filtros = {
 export const norm = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-const textoBusca = (v: Vaga) =>
-  norm(
-    [v.titulo, v.empresa, v.area, v.cidade, v.contrato, v.descricao]
-      .filter(Boolean)
-      .join(" "),
-  );
+// A tela chama `filtra` cinco vezes por render (resultado + quatro facetas)
+// sobre os mesmos objetos da API; normalizar a descrição inteira em cada
+// passada custava ~90 ms por tecla com 1.000 vagas. O cache é por objeto
+// (WeakMap) e a lista da API é imutável, então não há chave velha nem vazamento.
+const cacheBusca = new WeakMap<Vaga, string>();
+const textoBusca = (v: Vaga): string => {
+  let texto = cacheBusca.get(v);
+  if (texto === undefined) {
+    texto = norm(
+      [v.titulo, v.empresa, v.area, v.cidade, v.contrato, v.descricao]
+        .filter(Boolean)
+        .join(" "),
+    );
+    cacheBusca.set(v, texto);
+  }
+  return texto;
+};
 
 /** OR dentro de um grupo, AND entre grupos. Grupo vazio não filtra. */
 const noGrupo = (escolhidos: string[], valor: string | null) =>
