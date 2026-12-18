@@ -12,6 +12,7 @@
     "smoke": "bun run src/smoke.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
+    "build": "bun run typecheck && bun run web:install && bun run web:build",
     "lint": "biome check --write .",
     "web": "bun run src/server.ts",
     "web:install": "cd web && bun install --frozen-lockfile",
