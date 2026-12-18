@@ -117,6 +117,7 @@ interface JobPosting {
   description?: string;
   datePosted?: string;
   hiringOrganization?: { name?: string };
+  "@type"?: string | string[];
 }
 
 /**
@@ -129,12 +130,36 @@ export function extractJobFromHtml(html: string): {
 } | null {
   if (!html) return null;
   const article = extractArticleFromHtml(html);
-  if (!article || !article.contentMarkdown) return null;
+  if (!article?.contentMarkdown) return null;
   return {
     description: article.contentMarkdown.slice(0, 1500),
     title: article.title,
   };
 }
+
+const ehJobPosting = (valor: unknown): valor is JobPosting => {
+  if (!valor || typeof valor !== "object") return false;
+  const tipo = (valor as JobPosting)["@type"];
+  const tipos = Array.isArray(tipo) ? tipo : [tipo];
+  return tipos.some(
+    (t) => typeof t === "string" && /jobposting$/i.test(t.trim()),
+  );
+};
+
+/** O JobPosting pode vir na raiz, num array de itens ou dentro de `@graph`. */
+const achaJobPosting = (dados: unknown): JobPosting | null => {
+  if (Array.isArray(dados)) {
+    for (const item of dados) {
+      const achado = achaJobPosting(item);
+      if (achado) return achado;
+    }
+    return null;
+  }
+  if (!dados || typeof dados !== "object") return null;
+  if (ehJobPosting(dados)) return dados;
+  const graph = (dados as { "@graph"?: unknown })["@graph"];
+  return graph === undefined ? null : achaJobPosting(graph);
+};
 
 /**
  * Muitos portais publicam a vaga em JSON-LD `JobPosting` — descrição inteira,
@@ -151,12 +176,13 @@ export function parseJobPosting(html: string): {
     /<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g,
   )) {
     if (!m[1]?.includes("JobPosting")) continue;
-    let data: JobPosting;
+    let data: JobPosting | null;
     try {
-      data = JSON.parse(m[1]) as JobPosting;
+      data = achaJobPosting(JSON.parse(m[1]));
     } catch {
       continue;
     }
+    if (!data) continue;
     return {
       description: data.description ? limpa(data.description) : null,
       company: data.hiringOrganization?.name

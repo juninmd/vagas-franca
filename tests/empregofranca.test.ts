@@ -145,6 +145,8 @@ describe("empregoemfranca", () => {
   test("prazo dd/mm/aa e data impossível", () => {
     expect(prazoIso("Enviar currículo até 27/11/26")).toBe("2026-11-27");
     expect(prazoIso("até 99/99/26")).toBeNull();
+    expect(prazoIso("até 31/02/26")).toBeNull();
+    expect(prazoIso("até 29/02/24")).toBe("2024-02-29");
     expect(prazoIso("sem prazo")).toBeNull();
   });
 

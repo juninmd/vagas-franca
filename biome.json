@@ -5,6 +5,6 @@
   "css": { "parser": { "tailwindDirectives": true } },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/dist", "!**/node_modules"]
+    "includes": ["**", "!**/dist", "!**/node_modules", "!**/.github"]
   }
 }
