@@ -4,9 +4,9 @@ vagas-franca: a Telegram bot that posts each day's open jobs in Franca-SP. It co
 
 ## Stack
 
-- Bun 1.4 runtime, TypeScript 5.
+- Bun 1.4 runtime, TypeScript 7.
 - SQLite for dedupe (`data/*.db`, path from `DB_PATH`).
-- AI enrichment through LiteLLM or Ollama (`AI_PROVIDER`).
+- AI enrichment through LiteLLM, Ollama or cloud providers (`AI_PROVIDER`).
 - Biome for lint and format (`biome.json`). `bun test` with `bunfig.toml`.
 - Web view in `web/` (Vite).
 

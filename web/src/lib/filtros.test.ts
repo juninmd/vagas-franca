@@ -109,6 +109,14 @@ describe("filtra", () => {
     ]);
   });
 
+  test("repetir a busca no mesmo objeto não guarda o resultado anterior", () => {
+    const v = vaga({ titulo: "Costureira", descricao: "Costura industrial" });
+    expect(ids(filtra([v], { ...FILTROS_VAZIOS, busca: "costura" }))).toEqual([
+      "1",
+    ]);
+    expect(ids(filtra([v], { ...FILTROS_VAZIOS, busca: "caixa" }))).toEqual([]);
+  });
+
   test("OR dentro do grupo, AND entre grupos", () => {
     const f = {
       ...FILTROS_VAZIOS,
