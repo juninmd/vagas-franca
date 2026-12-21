@@ -181,7 +181,7 @@ Testado com Bun 1.4.4. Comandos executados num checkout limpo, exceto onde indic
 
 ```bash
 bun install --frozen-lockfile    # dependências
-bun test                         # ~220 testes, sem rede (1 falha anterior em db.test.ts, ver abaixo)
+bun test                         # 288 testes, sem rede
 bun run typecheck                # tsc --noEmit
 bunx biome ci .                  # lint e formatação como na CI (só confere)
 bun run lint                     # Biome corrigindo os arquivos (--write)
@@ -198,9 +198,24 @@ DB_PATH=/tmp/vagas.db bun run smoke                      # coleta ao vivo e impr
 DB_PATH=/tmp/vagas.db node scripts/readme-screenshots.mjs # regenera as imagens do README (~3 min; precisa do pacote playwright)
 ```
 
-`bun test` termina com 1 falha anterior a este trabalho, em `tests/db.test.ts` ("banco somente-leitura derruba o boot"): o processo filho morre com `no such column: area` em vez da mensagem `readonly` que o teste espera. Falha também fora de root (verificado como `nobody`); os outros testes passam.
-
 Docker: `docker build -t vagas-franca . && docker run -d -v vagas:/data -e TELEGRAM_BOT_TOKEN=... -e TELEGRAM_CHAT_IDS=... vagas-franca`. O volume em `/data` guarda o banco; sem ele cada deploy reposta tudo. A imagem roda no `oven/bun:1-distroless` (sem shell), como uid 1000; para inspecionar o banco, monte o volume num container com shell. Esses comandos não foram executados: o ambiente em que este README foi escrito não tinha o daemon do Docker.
+
+## 🛡️ CI e guardrails
+
+Os workflows em `.github/workflows/` chamam os workflows reutilizáveis do [`juninmd/base-actions`](https://github.com/juninmd/base-actions) sempre por `@main`:
+
+| Workflow | Gatilho | Guardrail |
+| --- | --- | --- |
+| `validate.yml` | `pull_request`, `push` na `main` e manual | `reusable-validate.yml@main`: instala dependências, typecheck, lint, testes e audit |
+| `security.yml` | `push` na `main`, semanal (`0 0 * * 0`) e manual | `reusable-security-scan.yml@main`: Gitleaks + TruffleHog no histórico git |
+| `sast.yml` | `push` na `main`/`master` e manual | `reusable-sast.yml@main`: TruffleHog, Trivy, Semgrep e zizmor (`fail-semgrep: false` em modo relatório) |
+| `comments-scan.yml` | eventos de issue, PR, review e comentário + manual (sem `schedule`) | `reusable-comments-scan.yml@main`: segredos colados em textos fora do git, sem cron para preservar o custo de Actions |
+| `docker.yml` | `push` na `main` e manual | `reusable-docker-build.yml@main`: publica a imagem no GHCR |
+
+- Permissões explícitas no topo de cada workflow (`contents: read`), ampliadas por job só quando necessário (ex.: `packages: write` no build da imagem).
+- O `comments-scan` roda apenas em eventos e `workflow_dispatch`, sem varredura agendada; o agendamento de segurança que já existia fica em `security.yml`.
+- Actions de terceiros são fixadas por SHA completo quando aparecem; os workflows internos do `base-actions` ficam no `@main`.
+- O repositório não usa `release-drafter` nem releases/tags automatizadas no momento.
 
 ## 🤝 Contribuindo
 
