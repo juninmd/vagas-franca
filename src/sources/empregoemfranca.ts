@@ -41,7 +41,12 @@ export function prazoIso(texto: string): string | null {
   if (!m) return null;
   const ano = m[3]?.length === 2 ? `20${m[3]}` : (m[3] as string);
   const iso = `${ano}-${m[2]}-${m[1]}`;
-  return Number.isNaN(Date.parse(iso)) ? null : iso;
+  const data = new Date(`${iso}T12:00:00Z`);
+  // Date.parse normaliza 31/02 para 03/03; comparar o ISO de volta rejeita
+  // datas que não existem no calendário.
+  if (Number.isNaN(data.getTime()) || data.toISOString().slice(0, 10) !== iso)
+    return null;
+  return iso;
 }
 
 export function parseDetalheEmpregoEmFranca(

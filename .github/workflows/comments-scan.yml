@@ -1,0 +1,32 @@
+name: Comments Scan
+
+# Varre segredos colados em issues, PRs, comentarios e reviews (fora do git).
+# Gatilhos apenas de evento (+ workflow_dispatch): sem schedule para preservar
+# as otimizacoes de custo de Actions.
+on:
+  # issue_comment roda no workflow do branch default e com token so de leitura;
+  # o texto do comentario e lido do payload como arquivo, nunca executado.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created, edited]
+  issues:
+    types: [opened, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comments-scan-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  comments:
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    uses: juninmd/base-actions/.github/workflows/reusable-comments-scan.yml@main

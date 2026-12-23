@@ -47,4 +47,53 @@ describe("extractJobFromHtml", () => {
     expect(parsed?.description).toContain("Vendedora Interna");
     expect(parsed?.description).toContain("loja de calçados");
   });
+
+  it("encontra JobPosting dentro de @graph do JSON-LD, não só na raiz", () => {
+    const html = `
+      <html><head>
+        <script type="application/ld+json">
+          {
+            "@context": "https://schema.org",
+            "@graph": [
+              {"@type": "Organization", "name": "Portal"},
+              {
+                "@type": ["JobPosting"],
+                "description": "<p>Atuar no caixa e atendimento ao cliente.</p>",
+                "datePosted": "2026-11-02",
+                "hiringOrganization": {"@type": "Organization", "name": "Mercado X"}
+              }
+            ]
+          }
+        </script>
+      </head><body><article><h1>Caixa</h1></article></body></html>
+    `;
+
+    const parsed = parseJobPosting(html);
+    expect(parsed?.description).toBe(
+      "Atuar no caixa e atendimento ao cliente.",
+    );
+    expect(parsed?.company).toBe("Mercado X");
+    expect(parsed?.published).toBe("2026-11-02");
+  });
+
+  it("encontra JobPosting quando o JSON-LD é um array de itens", () => {
+    const html = `
+      <html><head>
+        <script type="application/ld+json">
+          [
+            {"@type": "WebSite", "name": "Portal"},
+            {
+              "@type": "JobPosting",
+              "description": "Vaga de costureira em Franca.",
+              "datePosted": "2026-11-03"
+            }
+          ]
+        </script>
+      </head><body></body></html>
+    `;
+
+    const parsed = parseJobPosting(html);
+    expect(parsed?.description).toBe("Vaga de costureira em Franca.");
+    expect(parsed?.published).toBe("2026-11-03");
+  });
 });

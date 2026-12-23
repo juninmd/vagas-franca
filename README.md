@@ -202,6 +202,23 @@ O comando `bun test` roda a suíte da raiz e também os testes puros do front em
 
 Docker: `docker build -t vagas-franca . && docker run -d -v vagas:/data -e TELEGRAM_BOT_TOKEN=... -e TELEGRAM_CHAT_IDS=... vagas-franca`. O volume em `/data` guarda o banco; sem ele cada deploy reposta tudo. A imagem roda no `oven/bun:1-distroless` (sem shell), como uid 1000; para inspecionar o banco, monte o volume num container com shell. Esses comandos não foram executados: o ambiente em que este README foi escrito não tinha o daemon do Docker.
 
+## 🛡️ CI e guardrails
+
+Os workflows em `.github/workflows/` chamam os workflows reutilizáveis do [`juninmd/base-actions`](https://github.com/juninmd/base-actions) sempre por `@main`:
+
+| Workflow | Gatilho | Guardrail |
+| --- | --- | --- |
+| `validate.yml` | `pull_request`, `push` na `main` e manual | `reusable-validate.yml@main`: instala dependências, typecheck, lint, testes e audit |
+| `security.yml` | `push` na `main`, semanal (`0 0 * * 0`) e manual | `reusable-security-scan.yml@main`: Gitleaks + TruffleHog no histórico git |
+| `sast.yml` | `push` na `main`/`master` e manual | `reusable-sast.yml@main`: TruffleHog, Trivy, Semgrep e zizmor (`fail-semgrep: false` em modo relatório) |
+| `comments-scan.yml` | eventos de issue, PR, review e comentário + manual (sem `schedule`) | `reusable-comments-scan.yml@main`: segredos colados em textos fora do git, sem cron para preservar o custo de Actions |
+| `docker.yml` | `push` na `main` e manual | `reusable-docker-build.yml@main`: publica a imagem no GHCR |
+
+- Permissões explícitas no topo de cada workflow (`contents: read`), ampliadas por job só quando necessário (ex.: `packages: write` no build da imagem).
+- O `comments-scan` roda apenas em eventos e `workflow_dispatch`, sem varredura agendada; o agendamento de segurança que já existia fica em `security.yml`.
+- Actions de terceiros são fixadas por SHA completo quando aparecem; os workflows internos do `base-actions` ficam no `@main`.
+- O repositório não usa `release-drafter` nem releases/tags automatizadas no momento.
+
 ## 🤝 Contribuindo
 
 Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`), como no histórico. O padrão dos workflows e a label `do-not-merge` (impede o merge automático) estão no [`AGENTS.md`](AGENTS.md).
