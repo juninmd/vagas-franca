@@ -362,6 +362,18 @@ describe("inferirContrato", () => {
     expect(inferirContrato(texto)).toBeNull();
   });
 
+  test.each([
+    ["Vaga registrada na CTPS", "CLT"],
+    ["Funcionário registrado no RH, VT", "CLT"],
+    ["Contador Registrado no CRC", null],
+    ["Contratação CLT; recém-formado ainda não registrado no CRC", "CLT"],
+    ["Vaga CLT, não registrada antes da experiência", "CLT"],
+    ["Diarista sem carteira assinada", null],
+    ["Bico, sem registro em carteira", null],
+  ])("%s → %s", (texto, esperado) => {
+    expect(inferirContrato(texto)).toBe(esperado);
+  });
+
   test("registro em conselho não esconde CLT escrito no texto", () => {
     expect(inferirContrato("Advogado registrado na OAB, contrato CLT")).toBe(
       "CLT",
