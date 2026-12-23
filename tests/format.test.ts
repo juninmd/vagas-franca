@@ -335,6 +335,7 @@ describe("extraiSalarioRotulado", () => {
     "Salário/ Comissão tratar 16 99988-9999",
     "salário acima do mercado",
     "Salário R$ 25,00 por dia",
+    "Assentamento de pisos, obras de 1.500 m²",
     null,
   ])("%s → null (valor solto ou fora da faixa não é salário)", (texto) => {
     expect(extraiSalarioRotulado(texto as string | null)).toBeNull();
