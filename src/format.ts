@@ -281,7 +281,7 @@ export function prazo(deadline: string | null, hoje: string): string | null {
 
 const VALOR = String.raw`(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d{3,6}(?:,\d{2})?)`;
 const ROTULO_SALARIO =
-  "(?:sal[áa]rio|remunera[çc][ãa]o|pagamento|ganhos?|piso)";
+  "(?:sal[áa]rios?|remunera[çc](?:[ãa]o|[õo]es)|pagamentos?|ganhos?|pisos?)";
 /** "Salário R$ 2.000", "salário: 2.000,00", "remuneração de R$2.000". */
 const SALARIO_DEPOIS = new RegExp(
   `${ROTULO_SALARIO}\\b(?:(?!R\\$)[^\\d\\n]){0,30}(?:R\\$\\s*)?${VALOR}`,
@@ -289,7 +289,7 @@ const SALARIO_DEPOIS = new RegExp(
 );
 /** "R$ 2.338,79 de salário", "R$ 2.000 fixo". */
 const SALARIO_ANTES = new RegExp(
-  `R\\$\\s*${VALOR}\\s*(?:de |\\/ ?|por m[êe]s )?(?:sal[áa]rio|fixo)`,
+  `R\\$\\s*${VALOR}\\s*(?:de |\\/ ?|por m[êe]s )?(?:sal[áa]rios?|fixo)`,
   "gi",
 );
 

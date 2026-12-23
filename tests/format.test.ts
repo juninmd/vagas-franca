@@ -320,6 +320,11 @@ describe("extraiSalarioRotulado", () => {
       "R$ 2.418",
     ],
     ["Remuneração de R$ 1.837,40 VA R$ 151", "R$ 1.837"],
+    // plural: o \b depois do rótulo falhava em "Salários"/"Remunerações"
+    ["Salários de R$ 2.000 a R$ 2.500", "R$ 2.000"],
+    ["Remunerações a partir de R$ 3.100,00", "R$ 3.100"],
+    ["salarios entre R$ 1.800 e 2.200", "R$ 1.800"],
+    ["R$ 2.100,00 de salários e VT", "R$ 2.100"],
   ])("%s → %s", (texto, esperado) => {
     expect(extraiSalarioRotulado(texto)).toBe(esperado);
   });
