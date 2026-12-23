@@ -8,7 +8,7 @@
 Uma coleta rápida traz cerca de 680 vagas de 10 fontes em 2,5 minutos, com salário, contrato e requisitos lidos do próprio anúncio.
 
 [![Bun](https://img.shields.io/badge/Bun-1.4-fbf0df?style=for-the-badge&logo=bun&logoColor=black&labelColor=0f172a)](https://bun.sh)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=0f172a)](https://www.typescriptlang.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=0f172a)](https://www.typescriptlang.org)
 [![SQLite](https://img.shields.io/badge/SQLite-dedupe-0f80cc?style=for-the-badge&logo=sqlite&logoColor=white&labelColor=0f172a)](https://www.sqlite.org)
 [![Telegram](https://img.shields.io/badge/Telegram-bot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)](https://core.telegram.org/bots)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-4ade80?style=for-the-badge&labelColor=0f172a)
@@ -181,7 +181,7 @@ Testado com Bun 1.4.4. Comandos executados num checkout limpo, exceto onde indic
 
 ```bash
 bun install --frozen-lockfile    # dependências
-bun test                         # 288 testes, sem rede
+bun test                         # ~290 testes, sem rede
 bun run typecheck                # tsc --noEmit
 bunx biome ci .                  # lint e formatação como na CI (só confere)
 bun run lint                     # Biome corrigindo os arquivos (--write)
@@ -197,6 +197,8 @@ DB_PATH=/tmp/vagas.db node scripts/web-screenshots.mjs   # verifica a interface 
 DB_PATH=/tmp/vagas.db bun run smoke                      # coleta ao vivo e imprime fontes, top 10 e lista por salário
 DB_PATH=/tmp/vagas.db node scripts/readme-screenshots.mjs # regenera as imagens do README (~3 min; precisa do pacote playwright)
 ```
+
+O comando `bun test` roda a suíte da raiz e também os testes puros do front em `web/src/lib`, sem rede (~290 testes em 15 arquivos).
 
 Docker: `docker build -t vagas-franca . && docker run -d -v vagas:/data -e TELEGRAM_BOT_TOKEN=... -e TELEGRAM_CHAT_IDS=... vagas-franca`. O volume em `/data` guarda o banco; sem ele cada deploy reposta tudo. A imagem roda no `oven/bun:1-distroless` (sem shell), como uid 1000; para inspecionar o banco, monte o volume num container com shell. Esses comandos não foram executados: o ambiente em que este README foi escrito não tinha o daemon do Docker.
 
