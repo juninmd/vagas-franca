@@ -327,10 +327,16 @@ export function inferirContrato(texto: string | null): string | null {
   if (/\bPJ\b|pessoa jur[íi]dica/.test(t)) return "PJ";
   if (/tempor[áa]ri|extra natal|safrista/i.test(t)) return "Temporário";
   if (/free ?lance|freelancer|aut[ôo]nomo/i.test(t)) return "Autônomo";
-  if (/\bsem (registro|carteira)\b/i.test(t)) return null;
+  if (/\bsem (registro|carteira)\b|\bn[ãa]o (?:é )?registrad[oa]\b/i.test(t))
+    return null;
+  // "registrado no CRC/COREN/conselho" é registro profissional, não carteira.
+  const semConselho = t.replace(
+    /\bregistrad[oa]s? (?:n[oa]s?|junto a[oa]?) (?:conselho|ordem|[A-Z]{2,}\b)/g,
+    "",
+  );
   if (
     /\bCLT\b|carteira (assinada|registrada)|registro em carteira|trabalho registrado|\bregistrad[oa]\b|efetivo/i.test(
-      t,
+      semConselho,
     )
   )
     return "CLT";
