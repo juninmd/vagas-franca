@@ -1,4 +1,12 @@
+/*
+ * A ordem das camadas decide quem vence. O preflight do Tailwind (`base`) zera
+ * padding, borda e cor de todo botão e link; com o Sonido antes dele, os
+ * componentes ficavam sem nada disso. O Sonido entra depois do reset e antes
+ * dos utilitários, que ainda sobrescrevem um componente pelo `className`.
+ */
+@layer theme, base, sonido, components, utilities;
 @import "tailwindcss";
+@import "@juninmd/sonido/styles.css";
 
 /*
  * Cores como tokens que já trazem os dois temas (`light-dark()`), então as

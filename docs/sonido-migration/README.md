@@ -24,8 +24,8 @@ gaveta e os `<dialog>` nativos (foco, Esc, fundo inerte e `closedby`) intactos.
 
 ## Tema e tokens
 
-- `@juninmd/sonido/styles.css` é importado **uma vez** em `web/src/main.tsx`, antes de
-  `index.css` e da ponte.
+- `@juninmd/sonido/styles.css` é importado **uma vez**, em `web/src/index.css`, na camada
+  `sonido`: depois do reset do Tailwind (`base`) e antes dos utilitários.
 - `web/src/sonido-bridge.css` mapeia os tokens `--sn-*` para a paleta que o app já tinha
   (`--color-fundo`, `--color-superficie`, `--color-texto`, `--color-marca-fundo` etc.),
   incluindo escala de texto (12/14/18 px), raios de 6/8 px, fonte do sistema e
@@ -33,10 +33,9 @@ gaveta e os `<dialog>` nativos (foco, Esc, fundo inerte e `closedby`) intactos.
 - O app segue o sistema, então `main.tsx` grava `data-theme="light"` ou `"dark"` a partir
   de `prefers-color-scheme` e escuta mudanças. Sem isso, o `:root` unlayered do Sonido
   (dark) venceria o `light-dark()` dos tokens do app.
-- O CSS do Sonido é distribuído como um bundle único e unlayered. Por isso os
-  componentes do Sonido não recebem utilitários que disputem `display`, `padding` ou
-  `height`: o `lg:hidden` do botão de filtros virou um `<span>` em volta, e o sticky da
-  lateral ficou no wrapper do `Card`.
+- Desde o Sonido 3 o CSS do pacote vem em `@layer sonido.*`. A ordem declarada no topo de
+  `web/src/index.css` é o que impede o reset do Tailwind de zerar o padding e a cor dos
+  componentes; `web/src/camadas.test.ts` confere essa ordem no CSS publicado.
 
 ## Capturas
 

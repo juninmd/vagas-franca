@@ -29,6 +29,10 @@
   --sn-color-accent-2: var(--color-marca);
   --sn-color-on-accent: var(--color-sobre-marca);
   --sn-color-on-danger: var(--color-sobre-marca);
+  /* No Sonido 3 o botão principal deixou de seguir o accent: sem isto ele é preto. */
+  --sn-color-btn-primary-bg: var(--color-marca-fundo);
+  --sn-color-btn-primary-fg: var(--color-sobre-marca);
+  --sn-color-btn-primary-border: var(--color-marca-fundo);
   --sn-color-success: var(--color-marca);
   --sn-color-warning: var(--color-aviso);
   --sn-color-danger: var(--color-aviso);
