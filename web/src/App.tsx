@@ -1,16 +1,18 @@
 import { Badge, Button, Card, SearchField } from "@juninmd/sonido";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import {
   ErroCarga,
   Esqueleto,
   SemDados,
   SemResultados,
+  VagaEncerrada,
 } from "./components/Estados.tsx";
 import { PainelFiltros } from "./components/Filtros.tsx";
 import { ResumoGeral } from "./components/Resumo.tsx";
 import { VagaCard } from "./components/VagaCard.tsx";
 import { VagaGaveta } from "./components/VagaGaveta.tsx";
 import { useAtraso } from "./hooks/useAtraso.ts";
+import { useVagaAberta } from "./hooks/useVagaAberta.ts";
 import { useVagas } from "./hooks/useVagas.ts";
 import {
   contaFiltrosAtivos,
@@ -19,7 +21,6 @@ import {
   type Filtros,
   filtra,
   filtrosDeUrl,
-  filtrosParaUrl,
   ordena,
   resumo,
 } from "./lib/filtros.ts";
@@ -42,7 +43,7 @@ export function App() {
     filtrosDeUrl(window.location.search),
   );
   const [limite, setLimite] = useState(PASSO);
-  const [abertaId, setAbertaId] = useState<string | null>(null);
+  const { abertaId, abre, fecha } = useVagaAberta(filtros);
   const folha = useRef<HTMLDialogElement>(null);
 
   const mudaFiltros = (f: Filtros) => {
@@ -50,16 +51,6 @@ export function App() {
     setLimite(PASSO);
   };
   const limpa = () => mudaFiltros({ ...FILTROS_VAZIOS, ordem: filtros.ordem });
-
-  // O link da página guarda a busca: dá para mandar "caixa, acima de R$ 2.000" no zap.
-  useEffect(() => {
-    const qs = filtrosParaUrl(filtros);
-    window.history.replaceState(
-      null,
-      "",
-      qs ? `?${qs}` : window.location.pathname,
-    );
-  }, [filtros]);
 
   const vagas = useMemo(
     () => (estado.status === "ok" ? estado.dados.vagas : []),
@@ -255,6 +246,8 @@ export function App() {
                   : `${filtradas.length.toLocaleString("pt-BR")} de ${vagas.length.toLocaleString("pt-BR")} vagas`}
               </p>
 
+              {abertaId && !aberta && <VagaEncerrada onFechar={fecha} />}
+
               {filtradas.length === 0 ? (
                 <div className="mt-4">
                   <SemResultados onLimpar={limpa} />
@@ -266,7 +259,7 @@ export function App() {
                       <li key={v.id} className="flex">
                         <VagaCard
                           vaga={v}
-                          onAbrir={setAbertaId}
+                          onAbrir={abre}
                           adiado={i >= ACIMA_DA_DOBRA}
                         />
                       </li>
@@ -296,7 +289,7 @@ export function App() {
         )}
       </main>
 
-      <VagaGaveta vaga={aberta} onFechar={() => setAbertaId(null)} />
+      <VagaGaveta vaga={aberta} onFechar={fecha} />
 
       {/* Folha de filtros do celular: o mesmo painel da lateral, em <dialog> nativo. */}
       <dialog

@@ -35,13 +35,14 @@ SQLite ─→ src/server.ts ─→ GET /api/vagas ─┐
           src/web-server.ts ─→ arquivos ───┘
 ```
 
-| Peça                     | Papel                                                                                                           |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `src/vagas-api.ts`       | transforma cada linha do banco no JSON da API; puro, sem banco                                                  |
-| `src/web-server.ts`      | rotas, arquivos estáticos, cabeçalhos de segurança e gzip; recebe de onde ler as vagas, então testa-se sem rede |
-| `src/server.ts`          | liga o SQLite ao handler e sobe o `Bun.serve`                                                                   |
-| `web/src/lib/filtros.ts` | filtro, ordenação, resumo e estado na URL; funções puras e testadas                                             |
-| `web/src/components/`    | cartão, gaveta de detalhe, painel de filtros, resumo e estados                                                  |
+| Peça                      | Papel                                                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `src/vagas-api.ts`        | transforma cada linha do banco no JSON da API; puro, sem banco                                                  |
+| `src/web-server.ts`       | rotas, arquivos estáticos, cabeçalhos de segurança e gzip; recebe de onde ler as vagas, então testa-se sem rede |
+| `src/server.ts`           | liga o SQLite ao handler e sobe o `Bun.serve`                                                                   |
+| `web/src/lib/filtros.ts`  | filtro, ordenação, resumo e estado na URL; funções puras e testadas                                             |
+| `web/src/lib/endereco.ts` | vaga aberta na URL e o texto de "Enviar"; funções puras e testadas                                              |
+| `web/src/components/`     | cartão, gaveta de detalhe, painel de filtros, resumo e estados                                                  |
 
 O front é um projeto separado (`web/package.json`, `web/bun.lock`): o bot e o `Dockerfile` não ganham dependência nenhuma.
 
@@ -91,6 +92,8 @@ O front é um projeto separado (`web/package.json`, `web/bun.lock`): o bot e o `
 - **Gaveta e folha de filtros em `<dialog>` nativo**, abertos com `showModal()`: foco, Esc, fundo inerte e retorno do foco ao cartão ficam com o navegador. Sem `role`, `aria-modal` nem armadilha de foco escritos à mão. Onde falta `closedby` (Safari), um fallback por ponteiro fecha ao clicar fora.
 - **O cartão inteiro é clicável** por um único botão no título (`after:absolute after:inset-0`): um só foco por cartão e o nome acessível é o cargo.
 - **Os filtros ficam na URL** (`?q=caixa&min=2000&contrato=CLT`): a busca é um link que dá para mandar.
+- **A vaga aberta também fica na URL** (`?vaga=<id>`) e entra no histórico: o "voltar" do celular fecha a gaveta em vez de sair da página, e recarregar mantém a vaga. Se ela já saiu do radar, a página avisa e mostra a lista.
+- **Enviar** abre o compartilhar do aparelho, ou copia o texto onde ele não existe. Vai o link do anúncio original, porque o desta página costuma ser `127.0.0.1`. Em `http` fora de `localhost` o navegador não oferece nenhum dos dois, e o botão não aparece.
 - **As contagens de cada grupo ignoram a própria seleção**, para marcar uma área não zerar as outras e dar para somar escolhas.
 - **Lista longa.** 36 cartões por vez, e os que ficam abaixo da primeira tela usam `content-visibility: auto` com `contain-intrinsic-size`, para a barra de rolagem não pular. O teclado atravessa esses cartões (verificado, ver abaixo).
 - **Estados.** Carregando (esqueleto só depois de 200 ms, para não piscar), erro com o motivo e "Tentar de novo", banco vazio com o comando que o enche, e sem resultados com "Limpar filtros". Uma resposta tardia nunca sobrescreve a atual (a busca anterior é cancelada).
