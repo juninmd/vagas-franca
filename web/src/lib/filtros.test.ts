@@ -216,13 +216,31 @@ describe("contaPor / mediana / resumo", () => {
     expect(r.fontes).toBe(3);
     // a (25/10) e c (28/10) são da última semana; b e d são de 20/10 (9 dias).
     expect(r.novasNaSemana).toBe(2);
-    expect(r.faixas.map((f) => f.n)).toEqual([0, 1, 1, 1, 0, 0]);
-    expect(r.faixas.map((f) => f.pct)).toEqual([0, 33, 33, 33, 0, 0]);
     expect(resumo(base.slice(0, 2), "2026-10-29").mediana).toBeNull();
   });
 });
 
 describe("distribuiSalario", () => {
+  test("conta as vagas da lista e ignora quem não declara salário", () => {
+    const r = distribuiSalario(base.map((v) => v.salarioValor));
+    expect(r.map((f) => f.n)).toEqual([0, 1, 1, 1, 0, 0]);
+    expect(r.map((f) => f.pct)).toEqual([0, 33, 33, 33, 0, 0]);
+  });
+
+  test("cada coluna filtra exatamente as vagas que contou", () => {
+    const vagas = [800, 1500, 1501, 2000, 2000.5, 4000, 4001, null].map(
+      (salarioValor, i) => vaga({ id: String(i), salarioValor }),
+    );
+    for (const f of distribuiSalario(vagas.map((v) => v.salarioValor)))
+      expect(
+        filtra(vagas, { ...FILTROS_VAZIOS, faixas: [f.chave] }),
+      ).toHaveLength(f.n);
+    // Duas faixas somam (OR) e quem não declara salário fica de fora.
+    expect(
+      ids(filtra(vagas, { ...FILTROS_VAZIOS, faixas: ["0-1500", "4001"] })),
+    ).toEqual(["0", "1", "6"]);
+  });
+
   test("respeita os limites de cada faixa, teto incluído", () => {
     const r = distribuiSalario([
       800, 1500, 1501, 2000, 2001, 2500, 2501, 3000, 3001, 4000, 4001,
@@ -259,6 +277,7 @@ describe("URL", () => {
       busca: "caixa fixo",
       areas: ["Vendas & Comércio", "Saúde"],
       contratos: ["CLT"],
+      faixas: ["2001-2500", "4001"],
       salarioMin: 2000,
       soComSalario: true,
       soPcd: true,
@@ -272,7 +291,8 @@ describe("URL", () => {
   });
 
   test("valores inválidos na URL caem no padrão", () => {
-    const f = filtrosDeUrl("?min=abc&ordem=hack&min=-5");
+    const f = filtrosDeUrl("?min=abc&ordem=hack&min=-5&faixa=1-2");
+    expect(f.faixas).toEqual([]);
     expect(f.salarioMin).toBe(0);
     expect(f.ordem).toBe("salario");
   });

@@ -7,6 +7,8 @@ export interface Filtros {
   contratos: string[];
   modalidades: string[];
   fontes: string[];
+  /** Faixas salariais escolhidas no gráfico, pelas `chave`s de `FAIXAS`. */
+  faixas: string[];
   /** 0 = sem piso. Com piso, só entram vagas que declaram salário. */
   salarioMin: number;
   soComSalario: boolean;
@@ -21,6 +23,7 @@ export const FILTROS_VAZIOS: Filtros = {
   contratos: [],
   modalidades: [],
   fontes: [],
+  faixas: [],
   salarioMin: 0,
   soComSalario: false,
   soComRequisitos: false,
@@ -61,6 +64,8 @@ export function filtra(vagas: Vaga[], f: Filtros): Vaga[] {
     if (!noGrupo(f.contratos, v.contrato)) return false;
     if (!noGrupo(f.modalidades, v.modalidade)) return false;
     if (!noGrupo(f.fontes, v.fonte)) return false;
+    if (f.faixas.length > 0 && !noGrupo(f.faixas, faixaDe(v.salarioValor)))
+      return false;
     if (f.soComSalario && v.salarioValor === null) return false;
     if (f.salarioMin > 0 && (v.salarioValor ?? 0) < f.salarioMin) return false;
     if (f.soComRequisitos && !v.requisitos) return false;
@@ -123,35 +128,46 @@ export function mediana(ns: number[]): number | null {
 }
 
 export interface FaixaSalarial {
+  /** Identifica a faixa no filtro e na URL (`?faixa=1501-2000`). */
+  chave: string;
   rotulo: string;
   n: number;
   /** Participação sobre as vagas com salário válido, em pontos percentuais inteiros. */
   pct: number;
 }
 
-const FAIXAS: { rotulo: string; ate: number | null }[] = [
-  { rotulo: "Até R$ 1.500", ate: 1500 },
-  { rotulo: "R$ 1.501 a R$ 2.000", ate: 2000 },
-  { rotulo: "R$ 2.001 a R$ 2.500", ate: 2500 },
-  { rotulo: "R$ 2.501 a R$ 3.000", ate: 3000 },
-  { rotulo: "R$ 3.001 a R$ 4.000", ate: 4000 },
-  { rotulo: "Acima de R$ 4.000", ate: null },
+const FAIXAS: { chave: string; rotulo: string; ate: number | null }[] = [
+  { chave: "0-1500", rotulo: "Até R$ 1.500", ate: 1500 },
+  { chave: "1501-2000", rotulo: "R$ 1.501 a R$ 2.000", ate: 2000 },
+  { chave: "2001-2500", rotulo: "R$ 2.001 a R$ 2.500", ate: 2500 },
+  { chave: "2501-3000", rotulo: "R$ 2.501 a R$ 3.000", ate: 3000 },
+  { chave: "3001-4000", rotulo: "R$ 3.001 a R$ 4.000", ate: 4000 },
+  { chave: "4001", rotulo: "Acima de R$ 4.000", ate: null },
 ];
 
+/** O gráfico e o filtro usam a mesma conta: o número da coluna é o da lista. */
+export function faixaDe(valor: number | null): string | null {
+  if (valor === null || !Number.isFinite(valor) || valor <= 0) return null;
+  return FAIXAS.find((f) => f.ate === null || valor <= f.ate)?.chave ?? null;
+}
+
 /** Distribuição das vagas que declaram salário, em faixas fixas de leitura rápida. */
-export function distribuiSalario(valores: number[]): FaixaSalarial[] {
-  const validos = valores.filter((v) => Number.isFinite(v) && v > 0);
-  const contas = FAIXAS.map(() => 0);
-  for (const valor of validos) {
-    const i = FAIXAS.findIndex((f) => f.ate === null || valor <= f.ate);
-    contas[i] = (contas[i] ?? 0) + 1;
+export function distribuiSalario(valores: (number | null)[]): FaixaSalarial[] {
+  const contas = new Map<string, number>();
+  let validos = 0;
+  for (const valor of valores) {
+    const chave = faixaDe(valor);
+    if (chave === null) continue;
+    validos++;
+    contas.set(chave, (contas.get(chave) ?? 0) + 1);
   }
-  return FAIXAS.map((f, i) => {
-    const n = contas[i] ?? 0;
+  return FAIXAS.map(({ chave, rotulo }) => {
+    const n = contas.get(chave) ?? 0;
     return {
-      rotulo: f.rotulo,
+      chave,
+      rotulo,
       n,
-      pct: validos.length ? Math.round((n / validos.length) * 100) : 0,
+      pct: validos ? Math.round((n / validos) * 100) : 0,
     };
   });
 }
@@ -164,7 +180,6 @@ export interface Resumo {
   novasNaSemana: number;
   comRequisitos: number;
   fontes: number;
-  faixas: FaixaSalarial[];
 }
 
 export function resumo(vagas: Vaga[], hoje = hojeIso()): Resumo {
@@ -180,7 +195,6 @@ export function resumo(vagas: Vaga[], hoje = hojeIso()): Resumo {
     novasNaSemana: vagas.filter((v) => diasDesde(v.vistaEm, hoje) <= 7).length,
     comRequisitos: vagas.filter((v) => v.requisitos).length,
     fontes: new Set(vagas.map((v) => v.fonte)).size,
-    faixas: distribuiSalario(valores),
   };
 }
 
@@ -190,6 +204,7 @@ export function contaFiltrosAtivos(f: Filtros): number {
     f.contratos.length +
     f.modalidades.length +
     f.fontes.length +
+    f.faixas.length +
     (f.salarioMin > 0 ? 1 : 0) +
     (f.soComSalario ? 1 : 0) +
     (f.soComRequisitos ? 1 : 0) +
@@ -208,6 +223,7 @@ export function filtrosParaUrl(f: Filtros): string {
   for (const c of f.contratos) p.append("contrato", c);
   for (const m of f.modalidades) p.append("modalidade", m);
   for (const s of f.fontes) p.append("fonte", s);
+  for (const x of f.faixas) p.append("faixa", x);
   if (f.salarioMin > 0) p.set("min", String(f.salarioMin));
   if (f.soComSalario) p.set("comSalario", "1");
   if (f.soComRequisitos) p.set("comRequisitos", "1");
@@ -226,6 +242,10 @@ export function filtrosDeUrl(search: string): Filtros {
     contratos: p.getAll("contrato"),
     modalidades: p.getAll("modalidade"),
     fontes: p.getAll("fonte"),
+    // Chave desconhecida esconderia tudo sem coluna marcada para desfazer.
+    faixas: FAIXAS.map((f) => f.chave).filter((c) =>
+      p.getAll("faixa").includes(c),
+    ),
     salarioMin: Number.isFinite(min) && min > 0 ? Math.round(min) : 0,
     soComSalario: p.get("comSalario") === "1",
     soComRequisitos: p.get("comRequisitos") === "1",
