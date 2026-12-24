@@ -122,6 +122,40 @@ export function mediana(ns: number[]): number | null {
     : ((s[meio - 1] as number) + (s[meio] as number)) / 2;
 }
 
+export interface FaixaSalarial {
+  rotulo: string;
+  n: number;
+  /** Participação sobre as vagas com salário válido, em pontos percentuais inteiros. */
+  pct: number;
+}
+
+const FAIXAS: { rotulo: string; ate: number | null }[] = [
+  { rotulo: "Até R$ 1.500", ate: 1500 },
+  { rotulo: "R$ 1.501 a R$ 2.000", ate: 2000 },
+  { rotulo: "R$ 2.001 a R$ 2.500", ate: 2500 },
+  { rotulo: "R$ 2.501 a R$ 3.000", ate: 3000 },
+  { rotulo: "R$ 3.001 a R$ 4.000", ate: 4000 },
+  { rotulo: "Acima de R$ 4.000", ate: null },
+];
+
+/** Distribuição das vagas que declaram salário, em faixas fixas de leitura rápida. */
+export function distribuiSalario(valores: number[]): FaixaSalarial[] {
+  const validos = valores.filter((v) => Number.isFinite(v) && v > 0);
+  const contas = FAIXAS.map(() => 0);
+  for (const valor of validos) {
+    const i = FAIXAS.findIndex((f) => f.ate === null || valor <= f.ate);
+    contas[i] = (contas[i] ?? 0) + 1;
+  }
+  return FAIXAS.map((f, i) => {
+    const n = contas[i] ?? 0;
+    return {
+      rotulo: f.rotulo,
+      n,
+      pct: validos.length ? Math.round((n / validos.length) * 100) : 0,
+    };
+  });
+}
+
 export interface Resumo {
   total: number;
   comSalario: number;
@@ -130,6 +164,7 @@ export interface Resumo {
   novasNaSemana: number;
   comRequisitos: number;
   fontes: number;
+  faixas: FaixaSalarial[];
 }
 
 export function resumo(vagas: Vaga[], hoje = hojeIso()): Resumo {
@@ -145,6 +180,7 @@ export function resumo(vagas: Vaga[], hoje = hojeIso()): Resumo {
     novasNaSemana: vagas.filter((v) => diasDesde(v.vistaEm, hoje) <= 7).length,
     comRequisitos: vagas.filter((v) => v.requisitos).length,
     fontes: new Set(vagas.map((v) => v.fonte)).size,
+    faixas: distribuiSalario(valores),
   };
 }
 
