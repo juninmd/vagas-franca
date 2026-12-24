@@ -3,6 +3,7 @@ import type { Vaga } from "../types.ts";
 import {
   contaFiltrosAtivos,
   contaPor,
+  distribuiSalario,
   FILTROS_VAZIOS,
   filtra,
   filtrosDeUrl,
@@ -215,7 +216,39 @@ describe("contaPor / mediana / resumo", () => {
     expect(r.fontes).toBe(3);
     // a (25/10) e c (28/10) são da última semana; b e d são de 20/10 (9 dias).
     expect(r.novasNaSemana).toBe(2);
+    expect(r.faixas.map((f) => f.n)).toEqual([0, 1, 1, 1, 0, 0]);
+    expect(r.faixas.map((f) => f.pct)).toEqual([0, 33, 33, 33, 0, 0]);
     expect(resumo(base.slice(0, 2), "2026-10-29").mediana).toBeNull();
+  });
+});
+
+describe("distribuiSalario", () => {
+  test("respeita os limites de cada faixa, teto incluído", () => {
+    const r = distribuiSalario([
+      800, 1500, 1501, 2000, 2001, 2500, 2501, 3000, 3001, 4000, 4001,
+    ]);
+    expect(r.map((f) => f.rotulo)).toEqual([
+      "Até R$ 1.500",
+      "R$ 1.501 a R$ 2.000",
+      "R$ 2.001 a R$ 2.500",
+      "R$ 2.501 a R$ 3.000",
+      "R$ 3.001 a R$ 4.000",
+      "Acima de R$ 4.000",
+    ]);
+    expect(r.map((f) => f.n)).toEqual([2, 2, 2, 2, 2, 1]);
+  });
+
+  test("percentual arredondado sobre as vagas com salário válido", () => {
+    const r = distribuiSalario([
+      1200, 1800, 2200, 2700, 3500, 5000, 6000, 7000,
+    ]);
+    expect(r.map((f) => f.n)).toEqual([1, 1, 1, 1, 1, 3]);
+    expect(r.map((f) => f.pct)).toEqual([13, 13, 13, 13, 13, 38]);
+  });
+
+  test("vazio ou valores inválidos não geram percentual", () => {
+    for (const r of [distribuiSalario([]), distribuiSalario([NaN, 0, -50])])
+      expect(r.every((f) => f.n === 0 && f.pct === 0)).toBe(true);
   });
 });
 
