@@ -1,6 +1,10 @@
 // Regenera as imagens do README a partir da saída REAL dos comandos.
 //
 //   DB_PATH=/tmp/vagas.db node scripts/readme-screenshots.mjs
+//   DB_PATH=/tmp/demo.db node scripts/readme-screenshots.mjs --so-digest
+//
+// Com `--so-digest` não coleta nada: usa o banco que já existe (o de `bun run
+// demo --so-banco`, por exemplo) e refaz só post.png e raio-x.png.
 //
 // Roda `bun run smoke` e `bun run digest` (coleta ao vivo, ~3 min), corta trechos
 // da saída e desenha cada um numa janela de terminal com o Playwright. Nada é
@@ -47,8 +51,12 @@ const rodar = (script, env) => {
   return strip(r.stdout).split("\n");
 };
 
-console.log("smoke…");
-const smoke = rodar("smoke", { PAGES_PER_BOARD: "1", INFOJOBS_FILTROS: "0" });
+const SO_DIGEST = process.argv.includes("--so-digest");
+let smoke = [];
+if (!SO_DIGEST) {
+  console.log("smoke…");
+  smoke = rodar("smoke", { PAGES_PER_BOARD: "1", INFOJOBS_FILTROS: "0" });
+}
 console.log("digest…");
 const digest = rodar("digest", { JOBS_PER_DIGEST: "6" });
 
@@ -69,15 +77,6 @@ const tabela = (linhas, titulo, n) => {
     ? [...corpo.slice(0, 3 + n), "…", corpo[corpo.length - 1]]
     : corpo;
 };
-
-const fontes = [
-  smoke[idx(smoke, /^=== SMOKE/)],
-  ...tabela(smoke, /^=== SMOKE/),
-];
-const lista = [
-  smoke[idx(smoke, /^=== LISTA ORDENADA/)],
-  ...tabela(smoke, /^=== LISTA ORDENADA/, 10),
-];
 
 // Post por área: duas primeiras áreas do digest, sem a linha de contato.
 const areaRe = /^\S+ \*.+\* \(\d+\)$/;
@@ -149,6 +148,19 @@ await tirar(
   null,
   `${OUT}/screenshots/raio-x.png`,
 );
+if (SO_DIGEST) {
+  await browser.close();
+  process.exit(0);
+}
+
+const fontes = [
+  smoke[idx(smoke, /^=== SMOKE/)],
+  ...tabela(smoke, /^=== SMOKE/),
+];
+const lista = [
+  smoke[idx(smoke, /^=== LISTA ORDENADA/)],
+  ...tabela(smoke, /^=== LISTA ORDENADA/, 10),
+];
 const wLista = larguraDe(lista, 900);
 await tirar(
   pagina(janela("bun run smoke", "bun run smoke", lista, wLista, true), wLista),
@@ -162,17 +174,5 @@ await tirar(
   null,
   `${OUT}/screenshots/fontes.png`,
 );
-
-// Cabeçalho 1280×640: nome e frase à esquerda, a tabela de fontes real à direita.
-const hero = `
-<div style="width:1280px;height:640px;background:#0f172a;display:flex;align-items:center;font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
-  <div style="width:520px;padding:0 0 0 80px">
-    <div style="color:#4ade80;font-size:30px;font-weight:600">Franca-SP · Telegram</div>
-    <div style="color:#f8fafc;font-size:78px;font-weight:800;line-height:1.05;margin:10px 0 24px">vagas-<br/>franca</div>
-    <div style="color:#94a3b8;font-size:30px;line-height:1.35">As vagas abertas da cidade, todo dia, com salário e requisitos.</div>
-  </div>
-  <div style="margin-left:48px">${janela("bun run smoke", "bun run smoke", fontes, 580)}</div>
-</div>`;
-await tirar(pagina(hero, 1280, 640), 1280, 640, `${OUT}/readme-header.png`);
 
 await browser.close();
