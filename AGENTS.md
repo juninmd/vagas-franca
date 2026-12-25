@@ -20,7 +20,7 @@ bun run ingest              # collect sources once
 bun run digest              # build and send the digest once
 bun run smoke               # src/smoke.ts
 bun run typecheck           # tsc --noEmit
-bun test                    # preloads tests/setup.ts, which isolates the production DB
+bun test                    # needs web:install once; preloads tests/setup.ts, which isolates the production DB
 bun run lint                # biome check --write . (rewrites files)
 bun run web                 # src/server.ts
 bun run web:install && bun run web:build
