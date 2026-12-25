@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import Parser from "rss-parser";
 import { env } from "./config/env.ts";
-import { REGION_CITIES } from "./config/region.ts";
+import { citaRegiao } from "./config/region.ts";
 import { topic } from "./config/topic.ts";
 import { insertItem } from "./db.ts";
 import { syncAcif } from "./sources/acif.ts";
@@ -34,14 +34,8 @@ const clean = (s?: string) =>
 const SOBRE_EMPREGO =
   /vaga|emprego|contrata|contrata[çc][ãa]o|admiss[ãa]o|\bPAT\b|feir[ãa]o|mutir[ãa]o|processo seletivo|sele[çc][ãa]o de candidat|est[áa]gio|jovem aprendiz|carteira assinada|\bCLT\b|desemprego|mercado de trabalho|curr[íi]culo|capacita[çc][ãa]o|qualifica[çc][ãa]o profissional/i;
 
-/** A notícia precisa citar Franca ou uma cidade da microrregião. */
-const DA_REGIAO = new RegExp(
-  REGION_CITIES.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
-  "i",
-);
-
 /** Notícias de emprego (PAT, mutirões, contratações) — vão pro rodapé do post. */
-async function ingestNoticias(): Promise<number> {
+export async function ingestNoticias(): Promise<number> {
   let added = 0;
   const now = new Date().toISOString();
 
@@ -56,7 +50,7 @@ async function ingestNoticias(): Promise<number> {
         const texto = `${it.title} ${resumo}`;
         // O Google News devolve mutirão de Curitiba e feirão de Sumaré na
         // busca por Franca; sem checar a cidade o bloco vira notícia de fora.
-        if (!SOBRE_EMPREGO.test(texto) || !DA_REGIAO.test(texto)) continue;
+        if (!SOBRE_EMPREGO.test(texto) || !citaRegiao(texto)) continue;
         if (
           insertItem({
             id: hash(link),
