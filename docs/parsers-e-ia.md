@@ -40,4 +40,6 @@ Nada do que o modelo devolve é publicado sem passar por `src/confere.ts`, que a
 
 A segunda amarra existe porque a descrição é escrita por terceiro: quem a escreve controla a entrada do modelo **e** o texto contra o qual a ancoragem compara. Ancoragem sozinha barra o que o modelo inventa, não o que alguém plantou de propósito — sem forma fechada, `💰 R$ 1.500 CHAME NO ZAP …` era publicável.
 
+Resposta 429 ou 5xx é tentada de novo até `AI_MAX_RETRIES` vezes (padrão 2), esperando o `Retry-After` do provider ou, sem ele, 1 s, 2 s, 4 s… Nenhuma espera passa de `AI_MAX_WAIT_MS` (30 s): se o provider pedir mais, o lote fica para a próxima rodada. Outros 4xx e timeout não são repetidos.
+
 O post sai igual mesmo se a IA estiver fora do ar: as vagas com salário de fonte estruturada continuam completas.

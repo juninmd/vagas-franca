@@ -72,6 +72,10 @@ export const env = {
   feedTimeoutMs: num(process.env.FEED_TIMEOUT_MS, 12000),
   // Teto por chamada de IA: sem isso um provider travado pendura o digest.
   aiTimeoutMs: num(process.env.AI_TIMEOUT_MS, 60000),
+  // Novas tentativas quando a IA responde 429 ou 5xx; 0 desliga.
+  aiMaxRetries: num(process.env.AI_MAX_RETRIES, 2),
+  // Teto de cada espera. `Retry-After` maior que isto encerra a chamada.
+  aiMaxWaitMs: num(process.env.AI_MAX_WAIT_MS, 30_000),
   // Páginas varridas por portal HTML (20 vagas/página, em geral).
   pagesPerBoard: num(process.env.PAGES_PER_BOARD, 5),
   // Páginas de detalhe abertas por rodada — é onde estão salário e horário.
