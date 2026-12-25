@@ -59,6 +59,31 @@ export function SemResultados({ onLimpar }: { onLimpar: () => void }) {
   );
 }
 
+/** O link apontava para uma vaga que já saiu do radar; a lista continua embaixo. */
+export function VagaEncerrada({ onFechar }: { onFechar: () => void }) {
+  return (
+    <div
+      role="status"
+      className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-borda bg-superficie p-4 text-sm"
+    >
+      <p className="min-w-0 flex-1 basis-56">
+        <strong className="font-semibold">
+          Essa vaga não está mais aberta.
+        </strong>{" "}
+        Veja abaixo as que estão no radar hoje.
+      </p>
+      <Button
+        variant="secondary"
+        appearance="outline"
+        size="sm"
+        onClick={onFechar}
+      >
+        Entendi
+      </Button>
+    </div>
+  );
+}
+
 /** Mesmo molde do cartão final, para a página não pular quando os dados chegam. */
 export function Esqueleto({ quantos = 6 }: { quantos?: number }) {
   return (
