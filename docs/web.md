@@ -100,7 +100,8 @@ O front é um projeto separado (`web/package.json`, `web/bun.lock`): o bot e o `
 ```bash
 bun test                                   # raiz e web/src juntos: API, rotas e lógica de filtros
 (cd web && bun run build)                  # tsc --noEmit e vite build
-DB_PATH=/tmp/vagas.db node scripts/web-screenshots.mjs   # roteiro no navegador e prints do README
+DB_PATH=/tmp/demo.db bun run demo --so-banco               # banco com vagas inventadas, sem rede
+DB_PATH=/tmp/demo.db node scripts/web-screenshots.mjs      # roteiro no navegador e prints do README
 ```
 
 O roteiro `scripts/web-screenshots.mjs` sobe o servidor de verdade contra o banco indicado, abre o build de produção no Chromium e falha com código 1 se algo estiver errado. Ele confere:

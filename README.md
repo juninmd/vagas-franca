@@ -15,18 +15,21 @@ Uma coleta rápida traz cerca de 680 vagas de 10 fontes em 2,5 minutos, com sal�
 
 <br/>
 
-<img src=".github/assets/readme-header.png" alt="Capa do projeto: o nome vagas-franca ao lado da tabela de fontes que o comando bun run smoke imprime, com 682 vagas coletadas em 10 fontes" width="860" />
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots/web-lista-escuro.png" />
+<img src=".github/assets/screenshots/web-lista-claro.png" alt="Página Vagas em Franca-SP: resumo com 119 vagas, gráfico de quanto pagam, filtros na lateral e cartões do maior salário para o menor" width="860" />
+</picture>
 
 </div>
 
 > **Todo dia no Telegram: as vagas abertas de Franca, agrupadas por área, com salário, contrato, requisitos e o link para se candidatar.**
-> Para ver funcionando: `DB_PATH=/tmp/vagas.db bun run smoke`. Sem token do Telegram o post sai no console; sem IA ele sai igual, só com os salários que os portais informam.
+> Para ver funcionando em um minuto, sem conta, sem token e sem coletar nada: `bun run demo`.
 
 ## 💡 Por que
 
 O escopo é pequeno de propósito: **vagas de Franca e microrregião, publicadas no Telegram e numa página de consulta**. Não é um portal de candidatura: cada vaga leva ao anúncio original.
 
-🖥️ **Uma página só para olhar tudo.** Busca, filtros por área, contrato e salário mínimo, ordenação por maior salário e o detalhe de cada vaga, com tema claro e escuro pelo sistema e boa no celular. [Como funciona](docs/web.md).
+🖥️ **Uma página só para olhar tudo.** Busca, filtros por área, contrato e faixa de salário, ordenação por maior salário e o detalhe de cada vaga, com tema claro e escuro pelo sistema e boa no celular. [Como funciona](docs/web.md).
 
 🔎 **Muitas fontes, uma lista.** Portais nacionais e murais locais (ACIF, classificados, RH de empresas) entram no mesmo banco, sem repetir a vaga: dedupe por link e por empresa + cargo. [Cada fonte](docs/fontes.md).
 
@@ -42,73 +45,59 @@ O escopo é pequeno de propósito: **vagas de Franca e microrregião, publicadas
 
 <table>
 <tr>
-<td><img src=".github/assets/screenshots/web-lista-claro.png" alt="Página Vagas em Franca-SP no tema claro: quatro quadros de resumo, filtros na lateral e cartões com cargo, empresa, salário e requisitos, do maior salário para o menor" width="860" /><br/><b>Lista</b> &ndash; resumo do que foi coletado, filtros com contagem, busca e vagas ordenadas por salário.</td>
-</tr>
-<tr>
-<td><img src=".github/assets/screenshots/web-detalhe-claro.png" alt="Gaveta de detalhe de uma vaga de estágio: salário de R$ 1.946, prazo, contrato, requisitos, descrição do anúncio e o botão Ver vaga e se candidatar" width="860" /><br/><b>Detalhe</b> (<kbd>Enter</kbd> no cartão, <kbd>Esc</kbd> fecha) &ndash; salário, prazo, requisitos, descrição e o link para se candidatar.</td>
+<td width="68%"><img src=".github/assets/screenshots/web-detalhe-claro.png" alt="Gaveta de detalhe de uma vaga: salário, prazo, contrato, requisitos, descrição do anúncio e os botões Ver vaga e se candidatar e Enviar" /><br/><b>Detalhe</b> (<kbd>Enter</kbd> no cartão, <kbd>Esc</kbd> ou voltar fecha) &ndash; salário, prazo, requisitos, descrição e o link do anúncio original.</td>
+<td width="32%"><img src=".github/assets/screenshots/web-celular.png" alt="A lista no celular: resumo, gráfico de quanto pagam, busca e a primeira vaga já visível" /><br/><b>Celular</b> &ndash; tocar numa coluna do gráfico filtra por faixa de salário.</td>
 </tr>
 </table>
 
 <details>
-<summary>🌗 Tema escuro e celular</summary>
+<summary>📱 Filtros no celular</summary>
 
-<table>
-<tr>
-<td width="60%"><img src=".github/assets/screenshots/web-lista-escuro.png" alt="A mesma lista no tema escuro, escolhido pelo sistema" /></td>
-<td width="20%"><img src=".github/assets/screenshots/web-celular.png" alt="A lista no celular: resumo compacto, busca, ordenação e um cartão por linha" /></td>
-<td width="20%"><img src=".github/assets/screenshots/web-celular-filtros.png" alt="A folha de filtros no celular, com salário mínimo, áreas e o botão Ver 1.033 vagas" /></td>
-</tr>
-</table>
+<img src=".github/assets/screenshots/web-celular-filtros.png" alt="A folha de filtros no celular, com salário mínimo, áreas com contagem e o botão Ver 119 vagas" width="320" />
 
 </details>
 
-<sub>Prints da interface de 30/10/2026, do build de produção sobre uma coleta real de 1.033 vagas; a vaga do detalhe é escolhida sem contato de empresa. Para regenerar: `scripts/web-screenshots.mjs`.</sub>
-
-### Telegram e terminal
+### Telegram
 
 <table>
 <tr>
-<td><img src=".github/assets/screenshots/post.png" alt="Saída do comando bun run digest: vagas das áreas Calçados e Indústria e Vendas e Comércio, com salário, modalidade, requisitos e link" width="860" /><br/><b>Post por área</b> (<code>bun run digest</code>) &ndash; salário, contrato, requisitos (✅) e link de cada vaga.</td>
-</tr>
-<tr>
-<td><img src=".github/assets/screenshots/raio-x.png" alt="Saída do Raio-X: 682 vagas abertas, 168 com salário, salário mediano de R$ 2.114 e a mediana por área" width="860" /><br/><b>Raio-X do mercado</b> &ndash; vagas abertas, salário mediano e quanto paga cada área; calculado em SQL, sem IA.</td>
-</tr>
-<tr>
-<td><img src=".github/assets/screenshots/lista-por-salario.png" alt="Tabela das vagas com maior salário entre as 168 que declaram valor, com empresa, contrato, requisitos e fonte" width="860" /><br/><b>Lista por salário</b> (<code>bun run smoke</code>) &ndash; as vagas mais bem pagas do que foi coletado.</td>
+<td width="50%"><img src=".github/assets/screenshots/post.png" alt="Saída do comando bun run digest: vagas de Calçados e Indústria e de Vendas e Comércio, com salário, contrato, requisitos e link" /><br/><b>Post por área</b> &ndash; salário, contrato, requisitos (✅) e link de cada vaga.</td>
+<td width="50%"><img src=".github/assets/screenshots/raio-x.png" alt="Saída do Raio-X: vagas abertas, salário mediano, setor calçadista e a mediana por área" /><br/><b>Raio-X do mercado</b> &ndash; vagas abertas, salário mediano e quanto paga cada área; calculado sem IA.</td>
 </tr>
 </table>
 
+<sub>Prints de 24/12/2026 do app rodando com as 119 vagas inventadas de <code>bun run demo</code>: nenhuma empresa ou anúncio daí existe.</sub>
+
 <details>
-<summary>🗂️ Fontes coletadas na mesma rodada</summary>
+<summary>🗂️ Uma coleta de verdade (29/10/2026, 682 vagas)</summary>
 
 <img src=".github/assets/screenshots/fontes.png" alt="Tabela com as dez fontes coletadas, a quantidade de vagas e quantas declaram salário" width="640" />
 
-</details>
+<img src=".github/assets/screenshots/lista-por-salario.png" alt="Tabela das vagas com maior salário entre as 168 que declaram valor, com empresa, contrato, requisitos e fonte" width="860" />
 
-<sub>Capturas de 29/10/2026 da saída real dos comandos (`PAGES_PER_BOARD=1`); o contato das empresas foi retirado do post e as linhas omitidas aparecem como `…`. Para regenerar: `scripts/readme-screenshots.mjs`.</sub>
+<sub>Saída real de <code>bun run smoke</code> com <code>PAGES_PER_BOARD=1</code>.</sub>
+
+</details>
 
 ## 🚀 Início rápido
 
-Requer [Bun](https://bun.sh) (testado com 1.4.4). Verificado num checkout limpo em 29/10/2026.
+Requer [Bun](https://bun.sh) (testado com 1.4.5).
 
 ```bash
 git clone https://github.com/juninmd/vagas-franca.git && cd vagas-franca
-bun install --frozen-lockfile    # dependências
-cp .env.example .env             # configuração (nada é obrigatório para testar)
-
-# coleta ao vivo num banco descartável (~2,5 min, ~680 vagas)
-DB_PATH=/tmp/vagas.db PAGES_PER_BOARD=1 INFOJOBS_FILTROS=0 bun run smoke
-
-# imprime o post de hoje no console, sem TELEGRAM_BOT_TOKEN
-DB_PATH=/tmp/vagas.db bun run digest
+bun install --frozen-lockfile    # dependências do bot
+bun run web:install              # dependências da página
+bun run web:build                # gera web/dist
+bun run demo                     # 119 vagas inventadas em http://127.0.0.1:3000
 ```
 
-Para ver as vagas numa página:
+Com vagas de verdade, num banco descartável (coleta ao vivo de ~2,5 min):
 
 ```bash
-bun run web:install             # dependências do front (web/)
-bun run web:build               # gera web/dist
-DB_PATH=/tmp/vagas.db bun run web   # abre em http://127.0.0.1:3000
+cp .env.example .env             # nada é obrigatório para testar
+DB_PATH=/tmp/vagas.db PAGES_PER_BOARD=1 INFOJOBS_FILTROS=0 bun run smoke
+DB_PATH=/tmp/vagas.db bun run digest    # imprime o post no console, sem TELEGRAM_BOT_TOKEN
+DB_PATH=/tmp/vagas.db bun run web       # a mesma página, com essas vagas
 ```
 
 > [!NOTE]
@@ -177,51 +166,31 @@ Tudo por variável de ambiente (o Bun lê o `.env` sozinho). Modelo completo em 
 
 ## 🛠️ Desenvolvimento
 
-Testado com Bun 1.4.4. Comandos executados num checkout limpo, exceto onde indicado.
-
 ```bash
-bun install --frozen-lockfile    # dependências
-bun test                         # ~290 testes, sem rede
+bun test                         # ~310 testes do bot e da página, sem rede (rode web:install antes)
 bun run typecheck                # tsc --noEmit
 bunx biome ci .                  # lint e formatação como na CI (só confere)
 bun run lint                     # Biome corrigindo os arquivos (--write)
-bun run ingest                   # só coleta; termina com código 0 (~1 min com PAGES_PER_BOARD=1)
+bun run ingest                   # só coleta e termina
 bun run digest                   # só publica; sem token imprime no console
-bun run dev                      # um ciclo: coleta + digest (não executado como um comando só)
-bun start                        # loop com cron (processo contínuo; não executado aqui)
-bun run web:install              # dependências do front (web/bun.lock)
-bun run web:build                # tsc + vite build em web/dist
-DB_PATH=/tmp/vagas.db bun run web    # API e front em http://127.0.0.1:3000
+bun run dev                      # um ciclo: coleta + digest
+bun start                        # fica no ar com os horários de CRON_*
 bun run web:dev                  # Vite com recarga a quente em :5173 (precisa da API na :3000)
-DB_PATH=/tmp/vagas.db node scripts/web-screenshots.mjs   # verifica a interface no navegador e regenera os prints (precisa do pacote playwright)
-DB_PATH=/tmp/vagas.db bun run smoke                      # coleta ao vivo e imprime fontes, top 10 e lista por salário
-DB_PATH=/tmp/vagas.db node scripts/readme-screenshots.mjs # regenera as imagens do README (~3 min; precisa do pacote playwright)
 ```
 
-O comando `bun test` roda a suíte da raiz e também os testes puros do front em `web/src/lib`, sem rede (~290 testes em 15 arquivos).
+Os prints saem do app rodando sobre a demo; os dois scripts precisam do pacote `playwright` instalado:
 
-Docker: `docker build -t vagas-franca . && docker run -d -v vagas:/data -e TELEGRAM_BOT_TOKEN=... -e TELEGRAM_CHAT_IDS=... vagas-franca`. O volume em `/data` guarda o banco; sem ele cada deploy reposta tudo. A imagem roda no `oven/bun:1-distroless` (sem shell), como uid 1000; para inspecionar o banco, monte o volume num container com shell. Esses comandos não foram executados: o ambiente em que este README foi escrito não tinha o daemon do Docker.
+```bash
+DB_PATH=/tmp/demo.db bun run demo --so-banco                          # só cria o banco
+DB_PATH=/tmp/demo.db node scripts/web-screenshots.mjs                 # confere a página no navegador e tira os prints
+DB_PATH=/tmp/demo.db node scripts/readme-screenshots.mjs --so-digest  # post e Raio-X
+```
 
-## 🛡️ CI e guardrails
-
-Os workflows em `.github/workflows/` chamam os workflows reutilizáveis do [`juninmd/base-actions`](https://github.com/juninmd/base-actions) sempre por `@main`:
-
-| Workflow | Gatilho | Guardrail |
-| --- | --- | --- |
-| `validate.yml` | `pull_request`, `push` na `main` e manual | `reusable-validate.yml@main`: instala dependências, typecheck, lint, testes e audit |
-| `security.yml` | `push` na `main`, semanal (`0 0 * * 0`) e manual | `reusable-security-scan.yml@main`: Gitleaks + TruffleHog no histórico git |
-| `sast.yml` | `push` na `main`/`master` e manual | `reusable-sast.yml@main`: TruffleHog, Trivy, Semgrep e zizmor (`fail-semgrep: false` em modo relatório) |
-| `comments-scan.yml` | eventos de issue, PR, review e comentário + manual (sem `schedule`) | `reusable-comments-scan.yml@main`: segredos colados em textos fora do git, sem cron para preservar o custo de Actions |
-| `docker.yml` | `push` na `main` e manual | `reusable-docker-build.yml@main`: publica a imagem no GHCR |
-
-- Permissões explícitas no topo de cada workflow (`contents: read`), ampliadas por job só quando necessário (ex.: `packages: write` no build da imagem).
-- O `comments-scan` roda apenas em eventos e `workflow_dispatch`, sem varredura agendada; o agendamento de segurança que já existia fica em `security.yml`.
-- Actions de terceiros são fixadas por SHA completo quando aparecem; os workflows internos do `base-actions` ficam no `@main`.
-- O repositório não usa `release-drafter` nem releases/tags automatizadas no momento.
+**Docker** (só o bot; a página não vai na imagem): `docker build -t vagas-franca . && docker run -d -v vagas:/data -e TELEGRAM_BOT_TOKEN=... -e TELEGRAM_CHAT_IDS=... vagas-franca`. O volume em `/data` guarda o banco; sem ele cada deploy posta tudo de novo. A imagem é distroless (sem shell) e roda como uid 1000. Estes comandos não foram executados aqui.
 
 ## 🤝 Contribuindo
 
-Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`), como no histórico. O padrão dos workflows e a label `do-not-merge` (impede o merge automático) estão no [`AGENTS.md`](AGENTS.md).
+Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`), como no histórico. O que cada workflow faz está em [docs/ci.md](docs/ci.md). A label `do-not-merge` impede o merge automático de um PR.
 
 ## 📚 Documentação
 
@@ -231,23 +200,13 @@ Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`
 | 🧪 [Parsers e IA](docs/parsers-e-ia.md)   | regras de salário, contrato e requisitos; entrega confirmada; o que a IA faz e como é validada |
 | 🖥️ [Interface web](docs/web.md)           | como rodar, contrato da API, decisões de interface e como a página é verificada                |
 | 📊 [Raio-X e post](docs/raio-x-e-post.md) | a análise do mercado e o formato do post                                                       |
-| 🤖 [AGENTS.md](AGENTS.md)                 | instruções para agentes e padrão dos workflows                                                 |
+| 🔒 [Segurança](docs/seguranca.md)         | o que protege a saída da IA, os links, o banco e a página                                      |
+| 🛡️ [CI](docs/ci.md)                       | o que cada workflow confere e publica                                                          |
+| 🤖 [AGENTS.md](AGENTS.md)                 | comandos, mapa do código, armadilhas e regras para agentes                                     |
 
 ## 🔒 Segurança
 
-O texto das vagas é escrito por terceiros e vira mensagem no Telegram; cada camada trata isso.
-
-| Camada        | Proteção                                                                                                                                                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Saída da IA   | `src/confere.ts`: o número precisa existir no texto como token e ter forma de salário, jornada ou benefício conhecido                                                                                    |
-| Links         | `linkSeguro` em `src/format.ts`: só `http(s)`, com percent-encoding para um `)` não fechar o link                                                                                                        |
-| Contato       | `contatoSeguro`: só e-mail e telefone, com teto de tamanho na entrada                                                                                                                                    |
-| Markdown      | `mdSafe` escapa título, empresa e área antes de entrarem no post                                                                                                                                         |
-| Banco         | o `smoke` recusa rodar sem um `DB_PATH` descartável                                                                                                                                                      |
-| Interface web | escuta só em `127.0.0.1`; CSP que só aceita scripts do próprio servidor; `link` só `http(s)` e `contato` só e-mail/telefone; o React escapa todo texto de anúncio; caminho fora de `web/dist` é recusado |
-| Rede          | aviso no boot se `NODE_TLS_REJECT_UNAUTHORIZED=0`; para certificado interno use `NODE_EXTRA_CA_CERTS`                                                                                                    |
-
-Modelo completo em [docs/parsers-e-ia.md](docs/parsers-e-ia.md).
+O texto das vagas é escrito por terceiros e vira mensagem no Telegram. Links só passam se forem `http(s)`, contato só como e-mail ou telefone, o texto é escapado e nenhum número da IA é publicado sem existir no anúncio. A página escuta só em `127.0.0.1` e o `smoke` recusa rodar sem um banco descartável. [Camada por camada](docs/seguranca.md).
 
 ## ⚠️ Limitações conhecidas
 
