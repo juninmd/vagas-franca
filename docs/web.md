@@ -92,6 +92,7 @@ O front é um projeto separado (`web/package.json`, `web/bun.lock`): o bot e o `
 - **O cartão inteiro é clicável** por um único botão no título (`after:absolute after:inset-0`): um só foco por cartão e o nome acessível é o cargo.
 - **Os filtros ficam na URL** (`?q=caixa&min=2000&contrato=CLT`): a busca é um link que dá para mandar.
 - **As contagens de cada grupo ignoram a própria seleção**, para marcar uma área não zerar as outras e dar para somar escolhas.
+- **"Quanto pagam" é gráfico e filtro.** Cada coluna é um botão (`aria-pressed`) que mostra só as vagas daquela faixa; as contagens seguem os outros filtros e a escolha vai para a URL (`?faixa=2001-2500`). `faixaDe` decide a faixa tanto para contar quanto para filtrar. O bloco é baixo de propósito: no celular a primeira vaga precisa aparecer sem rolar.
 - **Lista longa.** 36 cartões por vez, e os que ficam abaixo da primeira tela usam `content-visibility: auto` com `contain-intrinsic-size`, para a barra de rolagem não pular. O teclado atravessa esses cartões (verificado, ver abaixo).
 - **Estados.** Carregando (esqueleto só depois de 200 ms, para não piscar), erro com o motivo e "Tentar de novo", banco vazio com o comando que o enche, e sem resultados com "Limpar filtros". Uma resposta tardia nunca sobrescreve a atual (a busca anterior é cancelada).
 

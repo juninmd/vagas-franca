@@ -6,6 +6,7 @@ import {
   SemDados,
   SemResultados,
 } from "./components/Estados.tsx";
+import { FaixasSalariais } from "./components/FaixasSalariais.tsx";
 import { PainelFiltros } from "./components/Filtros.tsx";
 import { ResumoGeral } from "./components/Resumo.tsx";
 import { VagaCard } from "./components/VagaCard.tsx";
@@ -15,6 +16,7 @@ import { useVagas } from "./hooks/useVagas.ts";
 import {
   contaFiltrosAtivos,
   contaPor,
+  distribuiSalario,
   FILTROS_VAZIOS,
   type Filtros,
   filtra,
@@ -95,6 +97,13 @@ export function App() {
     }),
     [vagas, efetivos],
   );
+  const faixas = useMemo(
+    () =>
+      distribuiSalario(
+        filtra(vagas, { ...efetivos, faixas: [] }).map((v) => v.salarioValor),
+      ),
+    [vagas, efetivos],
+  );
 
   const resumoGeral = useMemo(() => resumo(vagas), [vagas]);
   const aberta = useMemo(
@@ -155,7 +164,16 @@ export function App() {
 
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6">
         {estado.status === "ok" && estado.dados.total > 0 && (
-          <ResumoGeral resumo={resumoGeral} />
+          <>
+            <ResumoGeral resumo={resumoGeral} />
+            {resumoGeral.comSalario > 0 && (
+              <FaixasSalariais
+                faixas={faixas}
+                escolhidas={filtros.faixas}
+                onChange={(f) => mudaFiltros({ ...filtros, faixas: f })}
+              />
+            )}
+          </>
         )}
 
         {estado.status === "erro" && (
