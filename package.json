@@ -10,6 +10,7 @@
     "ingest": "bun run src/index.ts --ingest",
     "digest": "bun run src/index.ts --digest",
     "smoke": "bun run src/smoke.ts",
+    "demo": "bun run scripts/demo.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "build": "bun run typecheck && bun run web:install && bun run web:build",

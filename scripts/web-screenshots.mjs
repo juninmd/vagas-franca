@@ -1,13 +1,15 @@
 // Verifica a interface web no navegador e tira os prints do README.
 //
 //   bun run web:build
-//   DB_PATH=/tmp/vagas.db node scripts/web-screenshots.mjs
+//   DB_PATH=/tmp/demo.db bun run demo --so-banco
+//   DB_PATH=/tmp/demo.db node scripts/web-screenshots.mjs
 //
 // Sobe o servidor de verdade (`src/server.ts`) contra o banco indicado, abre o
 // build de produção no Chromium e confere o que não dá para ver num teste de
 // função: console limpo, nenhuma requisição para fora, teclado, foco, Esc, URL
 // e os dois temas. Falha com código 1 se algo estiver errado. Precisa do pacote
-// `playwright`; o banco precisa ter vagas (rode `bun run ingest` antes).
+// `playwright`; o banco precisa ter vagas (as inventadas de `bun run demo` ou as
+// de um `bun run ingest`).
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -29,6 +31,8 @@ const servidor = spawn("bun", ["run", "src/server.ts"], {
   env: { ...process.env, DB_PATH, PORT: "0" },
   stdio: ["ignore", "pipe", "inherit"],
 });
+// Sem isto um passo que falha encerra o script e deixa o servidor no ar.
+process.on("exit", () => servidor.kill());
 const base = await new Promise((resolve, reject) => {
   const t = setTimeout(
     () => reject(new Error("servidor não subiu em 15 s")),
@@ -49,6 +53,8 @@ const confere = (ok, msg) => {
   console.log(ok ? "  ok " : "  FALHOU", msg);
   if (!ok) falhas.push(msg);
 };
+
+const busca = (page) => page.getByLabel("Buscar por cargo, empresa ou palavra");
 
 // Vaga para o print da gaveta: tem salário, requisitos e empresa, é recente
 // (publicada há até 60 dias, ou a fonte não informa a data) e **não** tem
@@ -118,7 +124,7 @@ const claro = await browser.newContext({
   await page.screenshot({ path: `${OUT}/web-lista-claro.png` });
 
   // busca: filtra, atualiza a URL e anuncia a contagem
-  await page.fill("#busca", "caixa");
+  await busca(page).fill("caixa");
   await page.waitForFunction(() =>
     /de \d/.test(document.querySelector("[aria-live]")?.textContent ?? ""),
   );
@@ -130,7 +136,7 @@ const claro = await browser.newContext({
   confere(page.url().includes("q=caixa"), "busca vai para a URL");
 
   // filtro de salário mínimo + só com salário, pela lateral
-  await page.fill("#busca", "");
+  await busca(page).fill("");
   await page.locator("#lateral-min").fill("2500");
   await page.waitForTimeout(150);
   confere(page.url().includes("min=2500"), "salário mínimo vai para a URL");
@@ -156,10 +162,10 @@ const claro = await browser.newContext({
   confere(!page.url().includes("min="), "Limpar tira o filtro da URL");
 
   // vazio sem resultado
-  await page.fill("#busca", "zzzxxyy");
+  await busca(page).fill("zzzxxyy");
   await page.waitForSelector("text=Nenhuma vaga com esses filtros");
   confere(true, "estado vazio por filtro tem texto e botão de limpar");
-  await page.fill("#busca", "");
+  await busca(page).fill("");
 
   // abrir a gaveta pelo cartão, com teclado
   await page.goto(`${base}/?q=${encodeURIComponent(escolhida.titulo)}`, {
