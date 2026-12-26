@@ -23,7 +23,6 @@ import {
 import { PainelFiltros as PainelFiltrosLegacy } from "./legacy/Filtros.tsx";
 import { ResumoGeral as ResumoGeralLegacy } from "./legacy/Resumo.tsx";
 import { VagaCard as VagaCardLegacy } from "./legacy/VagaCard.tsx";
-import "@juninmd/sonido/styles.css";
 import "./preview.css";
 import "../../web/src/sonido-bridge.css";
 
