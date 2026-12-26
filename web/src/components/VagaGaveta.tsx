@@ -1,5 +1,6 @@
 import { Button } from "@juninmd/sonido";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { textoParaEnviar } from "../lib/endereco.ts";
 import { dataBr, rotuloIdade, rotuloPrazo } from "../lib/formata.ts";
 import type { Vaga } from "../types.ts";
 
@@ -35,6 +36,45 @@ function Fato({ rotulo, valor }: { rotulo: string; valor: string | null }) {
       <dt className="text-xs text-texto-2">{rotulo}</dt>
       <dd className="mt-0.5 text-sm font-medium">{valor}</dd>
     </div>
+  );
+}
+
+/** Abre o "compartilhar" do aparelho; onde não existe, copia o texto. */
+function Enviar({ vaga }: { vaga: Vaga }) {
+  const [aviso, setAviso] = useState("");
+
+  // Em http fora de localhost o navegador não oferece nenhum dos dois.
+  if (!navigator.share && !navigator.clipboard) return null;
+
+  const envia = async () => {
+    const text = textoParaEnviar(vaga, window.location.href);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: vaga.titulo, text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setAviso("Copiado");
+    } catch (erro) {
+      if (erro instanceof DOMException && erro.name === "AbortError") return;
+      setAviso("Não consegui copiar");
+    }
+  };
+
+  return (
+    <>
+      <Button
+        variant="secondary"
+        appearance="outline"
+        size="lg"
+        onClick={() => void envia()}
+      >
+        {aviso || "Enviar"}
+      </Button>
+      <span role="status" className="sr-only">
+        {aviso}
+      </span>
+    </>
   );
 }
 
@@ -180,24 +220,25 @@ export function VagaGaveta({ vaga, onFechar }: Props) {
             )}
           </div>
 
-          <footer className="border-t border-borda p-4 sm:p-5">
+          <footer className="flex items-center gap-3 border-t border-borda p-4 sm:p-5">
             {vaga.link ? (
               <Button
                 href={vaga.link}
                 target="_blank"
                 rel="noopener noreferrer"
                 size="lg"
-                className="w-full"
+                className="min-w-0 flex-1"
               >
                 Ver vaga e se candidatar
                 <span className="sr-only"> (abre em outra aba)</span>
               </Button>
             ) : (
-              <p className="text-center text-sm text-texto-2">
+              <p className="flex-1 text-sm text-texto-2">
                 Esta fonte não tem link próprio para a vaga; use o contato
                 acima.
               </p>
             )}
+            <Enviar key={vaga.id} vaga={vaga} />
           </footer>
         </>
       )}
